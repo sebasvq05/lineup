@@ -1,0 +1,43 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Fondo Blanco del Balón -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M100,100m-90,0a90,90 0,1 1,180 0a90,90 0,1 1,-180 0" />
+
+    <!-- Panel Rojo Inferior -->
+    <path
+        android:fillColor="#E31B23"
+        android:pathData="M120,165 C100,180 60,180 40,160 C60,150 90,140 120,165 Z" />
+
+    <!-- Panel Verde Medio -->
+    <path
+        android:fillColor="#00AB84"
+        android:pathData="M180,100 C185,130 170,160 140,175 C130,150 140,120 180,100 Z" />
+
+    <!-- Panel Rojo Superior Derecho -->
+    <path
+        android:fillColor="#E31B23"
+        android:pathData="M160,40 C180,60 180,90 165,110 C140,100 130,70 160,40 Z" />
+
+    <!-- Panel Verde Izquierdo -->
+    <path
+        android:fillColor="#00AB84"
+        android:pathData="M20,100 C15,130 30,160 60,175 C70,150 60,120 20,100 Z" />
+
+    <!-- Líneas de Contorno Negras -->
+    <path
+        android:strokeColor="#1A1A1A"
+        android:strokeWidth="2"
+        android:pathData="M100,100m-90,0a90,90 0,1 1,180 0a90,90 0,1 1,-180 0
+        M60,25 C80,40 120,40 140,25
+        M40,45 C70,70 130,70 160,45
+        M25,80 C60,110 140,110 175,80
+        M25,120 C60,150 140,150 175,120
+        M50,178 C80,160 120,160 150,178
+        M100,10 L100,190" />
+</vector>

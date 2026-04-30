@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      Adaptive icons use a 108dp x 108dp canvas.
+      The 'Safe Zone' is the inner 66dp diameter circle, but many logos
+      can go slightly beyond (up to ~72dp) and still look great on most devices.
+      Increasing to 72dp for better visibility while maintaining centering.
+    -->
+    <item
+        android:drawable="@drawable/logo"
+        android:width="72dp"
+        android:height="72dp"
+        android:gravity="center" />
+</layer-list>

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:background="#F8F9FA">
+
+    <!-- CABECERA -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="24dp">
+
+        <ImageView
+            android:id="@+id/btnBackAlineacion"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic_arrow_back"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="4dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Volver" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Crear Alineación"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+
+    <!-- CAMPO DE VOLEIBOL -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="8dp">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#2E5C9A"
+            android:padding="8dp">
+
+            <!-- LÍNEAS EXTERIORES DEL CAMPO (Borde blanco nítido) -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/borde_campo"
+                android:layout_margin="2dp" />
+
+            <!-- Red (Línea superior profesional) -->
+            <View
+                android:id="@+id/redVoley"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:background="#1A1A1A"
+                android:layout_alignParentTop="true"
+                android:layout_marginHorizontal="2dp" />
+
+            <!-- Línea de ataque (3 metros - Bajada un poco más para perfeccionar la relación 3m/6m) -->
+            <View
+                android:id="@+id/lineaAtaque"
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:background="#FFFFFF"
+                android:layout_marginTop="220dp"
+                android:layout_marginHorizontal="2dp" />
+
+            <!-- ZONA DE ATAQUE (4, 3, 2) - Centrados perfectamente entre la Red y la Línea de Ataque -->
+            <LinearLayout
+                android:id="@+id/zonaAtaque"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:layout_marginTop="80dp">
+
+                <LinearLayout android:id="@+id/click4" android:layout_width="90dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginHorizontal="4dp">
+                    <TextView android:id="@+id/pos4" android:layout_width="56dp" android:layout_height="56dp" android:text="4" android:gravity="center" android:background="@drawable/fondo_posicion_vacia" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="18sp"/>
+                    <TextView android:id="@+id/name4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end"/>
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/click3" android:layout_width="90dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginHorizontal="4dp">
+                    <TextView android:id="@+id/pos3" android:layout_width="56dp" android:layout_height="56dp" android:text="3" android:gravity="center" android:background="@drawable/fondo_posicion_vacia" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="18sp"/>
+                    <TextView android:id="@+id/name3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end"/>
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/click2" android:layout_width="90dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginHorizontal="4dp">
+                    <TextView android:id="@+id/pos2" android:layout_width="56dp" android:layout_height="56dp" android:text="2" android:gravity="center" android:background="@drawable/fondo_posicion_vacia" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="18sp"/>
+                    <TextView android:id="@+id/name2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ZONA DE DEFENSA (5, 6, 1) - Centrados perfectamente en el espacio restante de defensa -->
+            <LinearLayout
+                android:id="@+id/zonaDefensa"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:layout_below="@id/lineaAtaque"
+                android:layout_marginTop="140dp">
+
+                <LinearLayout android:id="@+id/click5" android:layout_width="90dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginHorizontal="4dp">
+                    <TextView android:id="@+id/pos5" android:layout_width="56dp" android:layout_height="56dp" android:text="5" android:gravity="center" android:background="@drawable/fondo_posicion_vacia" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="18sp"/>
+                    <TextView android:id="@+id/name5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end"/>
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/click6" android:layout_width="90dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginHorizontal="4dp">
+                    <TextView android:id="@+id/pos6" android:layout_width="56dp" android:layout_height="56dp" android:text="6" android:gravity="center" android:background="@drawable/fondo_posicion_vacia" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="18sp"/>
+                    <TextView android:id="@+id/name6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end"/>
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/click1" android:layout_width="90dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginHorizontal="4dp">
+                    <TextView android:id="@+id/pos1" android:layout_width="56dp" android:layout_height="56dp" android:text="1" android:gravity="center" android:background="@drawable/fondo_posicion_vacia" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="18sp"/>
+                    <TextView android:id="@+id/name1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end"/>
+                </LinearLayout>
+            </LinearLayout>
+
+        </RelativeLayout>
+    </androidx.cardview.widget.CardView>
+
+    <Button
+        android:id="@+id/btnGuardarAlineacion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Guardar Formación"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/boton_inicio"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:padding="14dp" />
+
+</LinearLayout>

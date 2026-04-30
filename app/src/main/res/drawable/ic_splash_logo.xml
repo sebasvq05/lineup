@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      Reducimos el padding de 48dp a 12dp.
+      Esto hará que el logo vuelva a ser grande,
+      pero manteniendo el aire suficiente para que los bordes
+      no sean recortados por la máscara circular de Android.
+    -->
+    <item
+        android:drawable="@drawable/logo"
+        android:top="12dp"
+        android:bottom="12dp"
+        android:left="12dp"
+        android:right="12dp" />
+</layer-list>
