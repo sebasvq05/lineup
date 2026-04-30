@@ -46,4 +46,11 @@
     <string name="stats_total_entrenadores">Entrenadores Totales</string>
     <string name="stats_jugadores_libres">Jugadores sin Equipo</string>
     <string name="stats_resumen_club">Resumen del Club</string>
+    <string name="mi_ficha">Mi Ficha Técnica</string>
+    <string name="dorsal">Dorsal</string>
+    <string name="posicion">Posición</string>
+    <string name="mi_equipo">Mi Equipo</string>
+    <string name="mi_entrenador">Mi Entrenador</string>
+    <string name="mis_companeros">Mis Compañeros</string>
+    <string name="capitan_badge">Capitán</string>
 </resources>
