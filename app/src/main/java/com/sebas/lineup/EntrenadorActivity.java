@@ -39,9 +39,8 @@ public class EntrenadorActivity extends AppCompatActivity {
     private LinearLayout contenedorJugadores;
     private TextView textoSinJugadores, tvResumenSets;
     private View cardResumenPartido;
-    private AppDatabase db;
-    private int currentPartidoId = -1;
-    private int currentEquipoId = -1;
+    private String currentPartidoId = "";
+    private String currentEquipoId = "";
 
     // Launcher para recibir el resultado de AlineacionActivity de forma moderna
     private final ActivityResultLauncher<Intent> alineacionLauncher = registerForActivityResult(
@@ -66,16 +65,19 @@ public class EntrenadorActivity extends AppCompatActivity {
                     int puntosL = result.getData().getIntExtra("PUNTOS_LOCAL", 0);
                     int puntosV = result.getData().getIntExtra("PUNTOS_VISITANTE", 0);
                     
-                    if (currentPartidoId == -1) {
-                        // Crear nuevo partido en la DB
-                        currentPartidoId = (int) db.partidoDao().insertar(new Partido("Rival Desconocido"));
+                    if (currentPartidoId.isEmpty()) {
+                        // Crear nuevo partido en Firestore
+                        Partido p = new Partido("Rival Desconocido", currentEquipoId);
+                        currentPartidoId = FirebaseHelper.getPartidosRef().document().getId();
+                        p.setId(currentPartidoId);
+                        FirebaseHelper.getPartidosRef().document(currentPartidoId).set(p);
                     }
                     
-                    // Guardar el set en la DB
-                    db.partidoDao().insertarSet(new SetResultado(currentPartidoId, historialSets.size() + 1, puntosL, puntosV));
+                    // Guardar el set en Firestore
+                    SetResultado sr = new SetResultado(currentPartidoId, historialSets.size() + 1, puntosL, puntosV);
+                    FirebaseHelper.getPartidosRef().document(currentPartidoId).collection("sets").add(sr);
                     
-                    cargarHistorialDesdeDB();
-                    
+                    // Nota: cargarHistorialDesdeDB() lo cambiaremos luego
                     // Limpiamos la alineación para obligar a crear una nueva o confirmar la anterior
                     alineacionTitular.clear();
                 }
@@ -111,7 +113,7 @@ public class EntrenadorActivity extends AppCompatActivity {
                 .setTitle("¿Finalizar partido?")
                 .setMessage("Se cerrará el partido actual y se guardará en el histórico.")
                 .setPositiveButton("Finalizar", (d, w) -> {
-                    currentPartidoId = -1;
+                    currentPartidoId = "";
                     historialSets.clear();
                     actualizarResumenPartido();
                 })
@@ -120,16 +122,14 @@ public class EntrenadorActivity extends AppCompatActivity {
             return true;
         });
 
-        db = AppDatabase.getInstancia(this);
-
         // Recibir nombre y ID del equipo
         String nombreEquipo = getIntent().getStringExtra("NOMBRE_EQUIPO");
-        currentEquipoId = getIntent().getIntExtra("EQUIPO_ID", -1);
+        currentEquipoId = getIntent().getStringExtra("EQUIPO_ID");
         if (nombreEquipo != null) {
             titulo.setText(nombreEquipo);
         }
 
-        cargarJugadoresDesdeDB();
+        cargarJugadoresDesdeFirestore();
         cargarHistorialDesdeDB();
 
         ImageView btnAjustes = findViewById(R.id.btnAjustesEquipo);
@@ -276,29 +276,22 @@ public class EntrenadorActivity extends AppCompatActivity {
                 return;
             }
 
-            // Guardamos en la BD
-            new Thread(() -> {
-                // Si este es capitán, quitamos la capitanía al resto del equipo
-                if (esCapitan) {
-                    List<Jugador> team = db.jugadorDao().obtenerPorEquipo(currentEquipoId);
-                    for (Jugador j : team) {
-                        if (j.isCapitan()) {
-                            j.setCapitan(false);
-                            db.jugadorDao().actualizar(j);
-                        }
+            // Si este es capitán, quitamos la capitanía al resto del equipo en Firestore
+            if (esCapitan) {
+                for (Jugador j : jugadores) {
+                    if (j.isCapitan() && !j.getId().equals(jugadorAEditar.getId())) {
+                        j.setCapitan(false);
+                        FirebaseHelper.getJugadoresRef().document(j.getId()).update("capitan", false);
                     }
                 }
-                
-                jugadorAEditar.setDorsal(dorsal);
-                jugadorAEditar.setPosicion(posicion);
-                jugadorAEditar.setCapitan(esCapitan);
-                db.jugadorDao().actualizar(jugadorAEditar);
-                
-                runOnUiThread(() -> {
-                    Toast.makeText(this, "Ficha actualizada correctamente", Toast.LENGTH_SHORT).show();
-                    cargarJugadoresDesdeDB();
-                });
-            }).start();
+            }
+            
+            jugadorAEditar.setDorsal(dorsal);
+            jugadorAEditar.setPosicion(posicion);
+            jugadorAEditar.setCapitan(esCapitan);
+            
+            FirebaseHelper.getJugadoresRef().document(jugadorAEditar.getId()).set(jugadorAEditar)
+                .addOnSuccessListener(aVoid -> Toast.makeText(this, "Ficha actualizada en la nube", Toast.LENGTH_SHORT).show());
         });
 
         builder.setNegativeButton("Cancelar", null);
@@ -316,19 +309,16 @@ public class EntrenadorActivity extends AppCompatActivity {
                 // Editar
                 mostrarDialogoJugador(jugador, index);
             } else if (which == 1) {
-                // Eliminar
-                db.jugadorDao().eliminar(jugador);
-                cargarJugadoresDesdeDB();
+                // Eliminar en Firestore
+                FirebaseHelper.getJugadoresRef().document(jugador.getId()).delete();
             } else {
-                // Asignar como capitán
-                List<Jugador> todos = db.jugadorDao().obtenerTodos();
-                for (Jugador j : todos) {
-                    j.setCapitan(false);
-                    db.jugadorDao().actualizar(j);
+                // Asignar como capitán en Firestore
+                for (Jugador j : jugadores) {
+                    if (j.isCapitan()) {
+                        FirebaseHelper.getJugadoresRef().document(j.getId()).update("capitan", false);
+                    }
                 }
-                jugador.setCapitan(true);
-                db.jugadorDao().actualizar(jugador);
-                cargarJugadoresDesdeDB();
+                FirebaseHelper.getJugadoresRef().document(jugador.getId()).update("capitan", true);
             }
         });
         builder.show();
@@ -336,23 +326,42 @@ public class EntrenadorActivity extends AppCompatActivity {
 
     private void cargarHistorialDesdeDB() {
         historialSets.clear();
-        if (currentPartidoId != -1) {
-            List<SetResultado> sets = db.partidoDao().obtenerSetsDePartido(currentPartidoId);
-            for (SetResultado s : sets) {
-                historialSets.add("SET " + s.getNumeroSet() + ": " + s.getPuntosLocal() + " - " + s.getPuntosVisitante());
-            }
+        if (!currentPartidoId.isEmpty()) {
+            FirebaseHelper.getPartidosRef().document(currentPartidoId).collection("sets")
+                .orderBy("numeroSet")
+                .addSnapshotListener((value, error) -> {
+                    if (value != null) {
+                        historialSets.clear();
+                        for (com.google.firebase.firestore.QueryDocumentSnapshot s : value) {
+                            SetResultado set = s.toObject(SetResultado.class);
+                            historialSets.add("SET " + set.getNumeroSet() + ": " + set.getPuntosLocal() + " - " + set.getPuntosVisitante());
+                        }
+                        actualizarResumenPartido();
+                    }
+                });
         }
-        actualizarResumenPartido();
     }
 
-    private void cargarJugadoresDesdeDB() {
-        jugadores.clear();
-        if (currentEquipoId != -1) {
-            jugadores.addAll(db.jugadorDao().obtenerPorEquipo(currentEquipoId));
-        }
-        
-        // Eliminada la carga de jugadores de prueba automática
-        actualizarListaJugadores();
+    private void cargarJugadoresDesdeFirestore() {
+        if (currentEquipoId == null || currentEquipoId.isEmpty()) return;
+
+        FirebaseHelper.getJugadoresPorEquipo(currentEquipoId)
+                .addSnapshotListener((value, error) -> {
+                    if (error != null) {
+                        Toast.makeText(this, "Error al cargar jugadores", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    if (value != null) {
+                        jugadores.clear();
+                        for (com.google.firebase.firestore.QueryDocumentSnapshot doc : value) {
+                            Jugador j = doc.toObject(Jugador.class);
+                            j.setId(doc.getId());
+                            jugadores.add(j);
+                        }
+                        actualizarListaJugadores();
+                    }
+                });
     }
 
     private void actualizarListaJugadores() {

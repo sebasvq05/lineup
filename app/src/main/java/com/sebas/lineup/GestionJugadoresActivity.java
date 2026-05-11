@@ -11,6 +11,7 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,6 +19,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +30,6 @@ public class GestionJugadoresActivity extends AppCompatActivity {
     private RecyclerView rvJugadores;
     private JugadorAdapter adapter;
     private List<Jugador> listaCompleta = new ArrayList<>();
-    private AppDatabase db;
     private EditText etBuscar;
     private CheckBox cbSinEquipo;
 
@@ -36,8 +37,6 @@ public class GestionJugadoresActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_gestion_jugadores);
-
-        db = AppDatabase.getInstancia(this);
 
         rvJugadores = findViewById(R.id.rvJugadores);
         etBuscar = findViewById(R.id.etBuscar);
@@ -50,7 +49,7 @@ public class GestionJugadoresActivity extends AppCompatActivity {
         adapter = new JugadorAdapter(new ArrayList<>());
         rvJugadores.setAdapter(adapter);
 
-        cargarDatos();
+        cargarDatosDesdeFirestore();
 
         etBuscar.addTextChangedListener(new TextWatcher() {
             @Override
@@ -68,11 +67,22 @@ public class GestionJugadoresActivity extends AppCompatActivity {
         fabAdd.setOnClickListener(v -> mostrarDialogoJugador(null));
     }
 
-    private void cargarDatos() {
-        new Thread(() -> {
-            listaCompleta = db.jugadorDao().obtenerTodos();
-            runOnUiThread(this::filtrar);
-        }).start();
+    private void cargarDatosDesdeFirestore() {
+        FirebaseHelper.getJugadoresRef().addSnapshotListener((value, error) -> {
+            if (error != null) {
+                Toast.makeText(this, "Error al cargar datos de Firebase", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (value != null) {
+                listaCompleta.clear();
+                for (QueryDocumentSnapshot doc : value) {
+                    Jugador j = doc.toObject(Jugador.class);
+                    j.setId(doc.getId());
+                    listaCompleta.add(j);
+                }
+                filtrar();
+            }
+        });
     }
 
     private void filtrar() {
@@ -81,7 +91,7 @@ public class GestionJugadoresActivity extends AppCompatActivity {
 
         List<Jugador> filtrada = listaCompleta.stream()
                 .filter(j -> j.getNombre().toLowerCase().contains(query))
-                .filter(j -> !soloSinEquipo || j.getEquipoId() == -1)
+                .filter(j -> !soloSinEquipo || j.getEquipoId() == null || j.getEquipoId().isEmpty() || "-1".equals(j.getEquipoId()))
                 .collect(Collectors.toList());
 
         adapter.updateList(filtrada);
@@ -103,18 +113,15 @@ public class GestionJugadoresActivity extends AppCompatActivity {
 
         builder.setView(view)
                 .setPositiveButton(R.string.guardar, (dialog, which) -> {
-                    String nombre = etNombre.getText().toString();
+                    String nombre = etNombre.getText().toString().trim();
                     if (nombre.isEmpty()) return;
 
-                    new Thread(() -> {
-                        if (jugador == null) {
-                            db.jugadorDao().insertar(new Jugador(nombre));
-                        } else {
-                            jugador.setNombre(nombre);
-                            db.jugadorDao().actualizar(jugador);
-                        }
-                        cargarDatos();
-                    }).start();
+                    if (jugador == null) {
+                        FirebaseHelper.getJugadoresRef().add(new Jugador(nombre));
+                    } else {
+                        jugador.setNombre(nombre);
+                        FirebaseHelper.getJugadoresRef().document(jugador.getId()).set(jugador);
+                    }
                 })
                 .setNegativeButton(R.string.cancelar, null)
                 .show();
@@ -125,10 +132,7 @@ public class GestionJugadoresActivity extends AppCompatActivity {
                 .setTitle(R.string.eliminar)
                 .setMessage(R.string.confirm_eliminar)
                 .setPositiveButton(R.string.eliminar, (dialog, which) -> {
-                    new Thread(() -> {
-                        db.jugadorDao().eliminar(jugador);
-                        cargarDatos();
-                    }).start();
+                    FirebaseHelper.getJugadoresRef().document(jugador.getId()).delete();
                 })
                 .setNegativeButton(R.string.cancelar, null)
                 .show();
@@ -158,25 +162,19 @@ public class GestionJugadoresActivity extends AppCompatActivity {
             Jugador j = jugadores.get(position);
             holder.tvNombre.setText(j.getNombre());
             
-            // Cargar el nombre del equipo en segundo plano
-            new Thread(() -> {
-                String textoEquipo;
-                int color;
-                
-                if (j.getEquipoId() == -1) {
-                    textoEquipo = getString(R.string.jugador_sin_equipo);
-                    color = 0xFFFF9800; // Naranja
-                } else {
-                    Equipo e = db.equipoDao().obtenerPorId(j.getEquipoId());
-                    textoEquipo = (e != null) ? e.getNombre() : "Equipo #" + j.getEquipoId();
-                    color = 0xFF757575; // Gris
-                }
-                
-                runOnUiThread(() -> {
-                    holder.tvEquipo.setText(textoEquipo);
-                    holder.tvEquipo.setTextColor(color);
+            if (j.getEquipoId() == null || j.getEquipoId().isEmpty() || "-1".equals(j.getEquipoId())) {
+                holder.tvEquipo.setText(R.string.jugador_sin_equipo);
+                holder.tvEquipo.setTextColor(0xFFFF9800); // Naranja
+            } else {
+                FirebaseHelper.getEquiposRef().document(j.getEquipoId()).get().addOnSuccessListener(doc -> {
+                    if (doc.exists()) {
+                        holder.tvEquipo.setText(doc.getString("nombre"));
+                    } else {
+                        holder.tvEquipo.setText("ID: " + j.getEquipoId());
+                    }
+                    holder.tvEquipo.setTextColor(0xFF757575); // Gris
                 });
-            }).start();
+            }
 
             holder.btnEdit.setOnClickListener(v -> mostrarDialogoJugador(j));
             holder.btnDelete.setOnClickListener(v -> confirmarEliminacion(j));

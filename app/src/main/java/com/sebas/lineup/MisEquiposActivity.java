@@ -6,8 +6,14 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import java.util.List;
+import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.firebase.firestore.QueryDocumentSnapshot;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class MisEquiposActivity extends AppCompatActivity {
 
@@ -20,28 +26,38 @@ public class MisEquiposActivity extends AppCompatActivity {
         btnBack.setOnClickListener(v -> finish());
 
         LinearLayout contenedor = findViewById(R.id.contenedorEquipos);
-        AppDatabase db = AppDatabase.getInstancia(this);
 
-        // Obtener equipos de la base de datos
-        List<Equipo> equipos = db.equipoDao().obtenerTodos();
+        // En el futuro usaremos el ID del entrenador logueado
+        // Por ahora cargamos TODOS los equipos para la demo
+        FirebaseHelper.getEquiposRef().addSnapshotListener((value, error) -> {
+            if (error != null) {
+                Toast.makeText(this, "Error al cargar equipos", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (value != null) {
+                contenedor.removeAllViews();
+                for (QueryDocumentSnapshot doc : value) {
+                    Equipo equipo = doc.toObject(Equipo.class);
+                    equipo.setId(doc.getId());
 
-        for (Equipo equipo : equipos) {
-            TextView tv = new TextView(this);
-            tv.setText(equipo.getNombre());
-            tv.setTextSize(18);
-            tv.setPadding(30, 40, 30, 40);
-            tv.setBackgroundResource(R.drawable.selector_jugador);
-            tv.setClickable(true);
-            tv.setFocusable(true);
+                    TextView tv = new TextView(this);
+                    tv.setText(equipo.getNombre());
+                    tv.setTextSize(18);
+                    tv.setPadding(30, 40, 30, 40);
+                    tv.setBackgroundResource(R.drawable.selector_jugador);
+                    tv.setClickable(true);
+                    tv.setFocusable(true);
 
-            tv.setOnClickListener(v -> {
-                Intent intent = new Intent(MisEquiposActivity.this, EntrenadorActivity.class);
-                intent.putExtra("NOMBRE_EQUIPO", equipo.getNombre());
-                intent.putExtra("EQUIPO_ID", equipo.getId());
-                startActivity(intent);
-            });
+                    tv.setOnClickListener(v -> {
+                        Intent intent = new Intent(MisEquiposActivity.this, EntrenadorActivity.class);
+                        intent.putExtra("NOMBRE_EQUIPO", equipo.getNombre());
+                        intent.putExtra("EQUIPO_ID", equipo.getId());
+                        startActivity(intent);
+                    });
 
-            contenedor.addView(tv);
-        }
+                    contenedor.addView(tv);
+                }
+            }
+        });
     }
 }

@@ -6,14 +6,10 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class EstadisticasActivity extends AppCompatActivity {
 
-    private AppDatabase db;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_estadisticas);
-
-        db = AppDatabase.getInstancia(this);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
@@ -21,18 +17,24 @@ public class EstadisticasActivity extends AppCompatActivity {
     }
 
     private void cargarEstadisticas() {
-        new Thread(() -> {
-            int totalJugadores = db.jugadorDao().obtenerTodos().size();
-            int totalEquipos = db.equipoDao().obtenerTodos().size();
-            int totalEntrenadores = db.entrenadorDao().obtenerTodos().size();
-            int jugadoresLibres = db.jugadorDao().obtenerSinEquipo().size();
+        FirebaseHelper.getJugadoresRef().get().addOnSuccessListener(jugadores -> {
+            ((TextView) findViewById(R.id.tvCountJugadores)).setText(String.valueOf(jugadores.size()));
+            
+            // Contar libres
+            long libres = jugadores.getDocuments().stream()
+                    .filter(doc -> {
+                        String eqId = doc.getString("equipoId");
+                        return eqId == null || eqId.isEmpty() || "-1".equals(eqId);
+                    }).count();
+            ((TextView) findViewById(R.id.tvCountLibres)).setText(String.valueOf(libres));
+        });
 
-            runOnUiThread(() -> {
-                ((TextView) findViewById(R.id.tvCountJugadores)).setText(String.valueOf(totalJugadores));
-                ((TextView) findViewById(R.id.tvCountEquipos)).setText(String.valueOf(totalEquipos));
-                ((TextView) findViewById(R.id.tvCountEntrenadores)).setText(String.valueOf(totalEntrenadores));
-                ((TextView) findViewById(R.id.tvCountLibres)).setText(String.valueOf(jugadoresLibres));
-            });
-        }).start();
+        FirebaseHelper.getEquiposRef().get().addOnSuccessListener(equipos -> {
+            ((TextView) findViewById(R.id.tvCountEquipos)).setText(String.valueOf(equipos.size()));
+        });
+
+        FirebaseHelper.getDb().collection("usuarios").whereEqualTo("rol", "ENTRENADOR").get().addOnSuccessListener(users -> {
+            ((TextView) findViewById(R.id.tvCountEntrenadores)).setText(String.valueOf(users.size()));
+        });
     }
 }
