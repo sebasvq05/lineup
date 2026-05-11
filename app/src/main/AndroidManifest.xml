@@ -12,6 +12,15 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.LineUp">
         <activity
+            android:name=".GestionUsuariosActivity"
+            android:exported="false" />
+        <activity
+            android:name=".EsperaActivity"
+            android:exported="false" />
+        <activity
+            android:name=".RegistroActivity"
+            android:exported="false" />
+        <activity
             android:name=".EstadisticasActivity"
             android:exported="false" />
         <activity

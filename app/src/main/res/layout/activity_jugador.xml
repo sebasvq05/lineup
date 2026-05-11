@@ -92,8 +92,67 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <!-- SECCIÓN UNIRSE A EQUIPO (Solo visible si no tiene equipo) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardUnirseEquipo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:visibility="gone"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="6dp"
+                app:strokeColor="#6200EE"
+                app:strokeWidth="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp"
+                    android:gravity="center">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="¡Aún no tienes equipo!"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="#333333"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Introduce el código de 6 dígitos que te dio tu entrenador"
+                        android:textAlignment="center"
+                        android:layout_marginTop="8dp"
+                        android:textColor="#666666"/>
+
+                    <EditText
+                        android:id="@+id/etCodigoUnirse"
+                        android:layout_width="150dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:gravity="center"
+                        android:hint="CÓDIGO"
+                        android:inputType="textCapCharacters"
+                        android:maxLength="6"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnUnirseEquipo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="UNIRSE AL EQUIPO"
+                        android:backgroundTint="#6200EE"
+                        android:textColor="#FFFFFF"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- Ficha Técnica -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardFichaTecnica"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
@@ -161,6 +220,7 @@
 
             <!-- Info Equipo -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardInfoEquipo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
@@ -211,6 +271,7 @@
 
             <!-- Mis Compañeros -->
             <TextView
+                android:id="@+id/tvTituloCompaneros"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"

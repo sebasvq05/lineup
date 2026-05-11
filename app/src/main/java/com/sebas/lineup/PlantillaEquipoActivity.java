@@ -21,6 +21,7 @@ public class PlantillaEquipoActivity extends AppCompatActivity {
 
     private PlantillaAdapter adapter;
     private String equipoId;
+    private TextView tvCoach;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,6 +32,8 @@ public class PlantillaEquipoActivity extends AppCompatActivity {
         String nombreEquipo = getIntent().getStringExtra("nombreEquipo");
 
         TextView tvTitle = findViewById(R.id.tvTitle);
+        tvCoach = findViewById(R.id.tvCoach);
+
         if (nombreEquipo != null) tvTitle.setText(nombreEquipo);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
@@ -41,6 +44,35 @@ public class PlantillaEquipoActivity extends AppCompatActivity {
         rv.setAdapter(adapter);
 
         cargarJugadores();
+        cargarDatosEquipo();
+    }
+
+    private void cargarDatosEquipo() {
+        FirebaseHelper.getEquiposRef().document(equipoId).get().addOnSuccessListener(doc -> {
+            if (doc.exists()) {
+                String coachName = doc.getString("entrenadorNombre");
+                if (coachName != null && !coachName.isEmpty()) {
+                    tvCoach.setText("Entrenador: " + coachName);
+                } else {
+                    String coachId = doc.getString("entrenadorId");
+                    if (coachId != null && !coachId.isEmpty()) {
+                        // Si el nombre no está en el equipo, lo buscamos en usuarios (compatibilidad)
+                        FirebaseHelper.getDb().collection("usuarios").document(coachId).get().addOnSuccessListener(uDoc -> {
+                            if (uDoc.exists()) {
+                                String name = uDoc.getString("nombre");
+                                tvCoach.setText("Entrenador: " + name);
+                                // Opcional: actualizar el documento del equipo con el nombre para la próxima vez
+                                FirebaseHelper.getEquiposRef().document(equipoId).update("entrenadorNombre", name);
+                            } else {
+                                tvCoach.setText("Sin entrenador asignado");
+                            }
+                        });
+                    } else {
+                        tvCoach.setText("Sin entrenador asignado");
+                    }
+                }
+            }
+        });
     }
 
     private void cargarJugadores() {

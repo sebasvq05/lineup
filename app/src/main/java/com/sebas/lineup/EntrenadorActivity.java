@@ -345,6 +345,34 @@ public class EntrenadorActivity extends AppCompatActivity {
     private void cargarJugadoresDesdeFirestore() {
         if (currentEquipoId == null || currentEquipoId.isEmpty()) return;
 
+        // Cargar datos del equipo (Código y Entrenador)
+        FirebaseHelper.getEquiposRef().document(currentEquipoId).get().addOnSuccessListener(doc -> {
+            if (doc.exists()) {
+                String codigo = doc.getString("codigoInvitacion");
+                TextView tvCod = findViewById(R.id.tvCodigoEquipo);
+                if (tvCod != null) tvCod.setText("COD: " + (codigo != null ? codigo : "---"));
+
+                String coachName = doc.getString("entrenadorNombre");
+                if (coachName != null && !coachName.isEmpty()) {
+                    TextView tvStaff = findViewById(R.id.tvNombreStaff);
+                    if (tvStaff != null) tvStaff.setText("ENTRENADOR: " + coachName);
+                } else {
+                    String entId = doc.getString("entrenadorId");
+                    if (entId != null && !entId.isEmpty()) {
+                        FirebaseHelper.getDb().collection("usuarios").document(entId).get().addOnSuccessListener(uDoc -> {
+                            TextView tvStaff = findViewById(R.id.tvNombreStaff);
+                            if (tvStaff != null) {
+                                String name = uDoc.getString("nombre");
+                                tvStaff.setText("ENTRENADOR: " + name);
+                                // Actualizar el equipo con el nombre para futuras consultas
+                                FirebaseHelper.getEquiposRef().document(currentEquipoId).update("entrenadorNombre", name);
+                            }
+                        });
+                    }
+                }
+            }
+        });
+
         FirebaseHelper.getJugadoresPorEquipo(currentEquipoId)
                 .addSnapshotListener((value, error) -> {
                     if (error != null) {

@@ -23,7 +23,13 @@ public class MisEquiposActivity extends AppCompatActivity {
         setContentView(R.layout.activity_mis_equipos);
 
         ImageView btnBack = findViewById(R.id.btnBackEquipos);
-        btnBack.setOnClickListener(v -> finish());
+        btnBack.setOnClickListener(v -> {
+            com.google.firebase.auth.FirebaseAuth.getInstance().signOut();
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        });
 
         LinearLayout contenedor = findViewById(R.id.contenedorEquipos);
 

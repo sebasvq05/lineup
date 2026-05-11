@@ -8,11 +8,18 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import android.content.Intent;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
 public class MainActivity extends AppCompatActivity {
+
+    private View layoutCargando;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -21,45 +28,84 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
+        layoutCargando = findViewById(R.id.layoutCargando);
+
+        // Si ya está logueado, redirigir automáticamente
+        checkUserStatus();
+
         EditText inputUsuario = findViewById(R.id.inputUsuario);
         EditText inputPassword = findViewById(R.id.inputPassword);
         Button btnLogin = findViewById(R.id.btnLogin);
+        TextView tvRegistro = findViewById(R.id.btnJugador); 
+
+        tvRegistro.setText("¿No tienes cuenta? Regístrate aquí");
+        tvRegistro.setOnClickListener(v -> startActivity(new Intent(this, RegistroActivity.class)));
 
         btnLogin.setOnClickListener(v -> {
-            String user = inputUsuario.getText().toString().trim().toLowerCase();
+            String email = inputUsuario.getText().toString().trim();
             String pass = inputPassword.getText().toString().trim();
 
-            if (user.equals("admin@admin.com") && pass.equals("admin123")) {
-                startActivity(new Intent(this, AdminActivity.class));
-            } 
-            else if (user.equals("beto@almada.com") && pass.equals("beto1234")) {
-                // Beto es entrenador, le mandamos a sus equipos
-                startActivity(new Intent(this, MisEquiposActivity.class));
-            } 
-            else if (user.equals("user@user.com") && pass.equals("user123")) {
-                startActivity(new Intent(this, JugadorActivity.class));
-            } 
-            else {
-                Toast.makeText(this, "Credenciales incorrectas", Toast.LENGTH_SHORT).show();
+            if (email.isEmpty() || pass.isEmpty()) {
+                Toast.makeText(this, "Introduce email y contraseña", Toast.LENGTH_SHORT).show();
+                return;
             }
+
+            mostrarCargando(true);
+            FirebaseAuth.getInstance().signInWithEmailAndPassword(email, pass)
+                .addOnSuccessListener(authResult -> checkUserStatus())
+                .addOnFailureListener(e -> {
+                    mostrarCargando(false);
+                    Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
         });
 
-        // Mantengo los botones de modo demo por si los necesitas para pruebas rápidas
-        Button btnEntrenador = findViewById(R.id.btnEntrenador);
-        Button btnAdmin = findViewById(R.id.btnAdmin);
-        Button btnJugador = findViewById(R.id.btnJugador);
+        findViewById(R.id.btnEntrenador).setVisibility(View.GONE);
+        findViewById(R.id.btnAdmin).setVisibility(View.GONE);
+        findViewById(R.id.tvDemo).setVisibility(View.GONE);
+    }
 
-        btnEntrenador.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, MisEquiposActivity.class);
-            startActivity(intent);
-        });
-        btnAdmin.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, AdminActivity.class);
-            startActivity(intent);
-        });
-        btnJugador.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, JugadorActivity.class);
-            startActivity(intent);
-        });
+    private void mostrarCargando(boolean mostrar) {
+        if (layoutCargando != null) {
+            layoutCargando.setVisibility(mostrar ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void checkUserStatus() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user != null) {
+            mostrarCargando(true);
+            FirebaseHelper.getDb().collection("usuarios").document(user.getUid()).get()
+                .addOnSuccessListener(documentSnapshot -> {
+                    if (documentSnapshot.exists()) {
+                        String rol = documentSnapshot.getString("rol");
+                        if (rol == null) rol = "PENDIENTE";
+
+                        Intent intent;
+                        switch (rol) {
+                            case "ADMIN":
+                                intent = new Intent(this, AdminActivity.class);
+                                break;
+                            case "ENTRENADOR":
+                                intent = new Intent(this, MisEquiposActivity.class);
+                                break;
+                            case "JUGADOR":
+                                intent = new Intent(this, JugadorActivity.class);
+                                break;
+                            default:
+                                intent = new Intent(this, EsperaActivity.class);
+                                break;
+                        }
+                        startActivity(intent);
+                        finish();
+                    } else {
+                        startActivity(new Intent(this, EsperaActivity.class));
+                        finish();
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    mostrarCargando(false);
+                    Toast.makeText(this, "Error al verificar rol", Toast.LENGTH_SHORT).show();
+                });
+        }
     }
 }

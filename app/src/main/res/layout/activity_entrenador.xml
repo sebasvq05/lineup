@@ -39,15 +39,35 @@
 
     </LinearLayout>
 
-    <!-- SUBTÍTULO -->
-    <TextView
-        android:id="@+id/subtituloEntrenador"
-        android:layout_width="wrap_content"
+    <!-- SUBTÍTULO Y CÓDIGO -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Gestiona jugadores, alineaciones y rotaciones"
-        android:textSize="14sp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
         android:layout_marginStart="40dp"
-        android:layout_marginBottom="12dp" />
+        android:layout_marginBottom="12dp">
+
+        <TextView
+            android:id="@+id/subtituloEntrenador"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Gestiona jugadores y partidos"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvCodigoEquipo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="COD: ---"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="#6200EE"
+            android:padding="6dp"
+            android:background="@drawable/fondo_caja" />
+
+    </LinearLayout>
 
     <!-- SECCIÓN ENTRENADORES -->
     <LinearLayout
@@ -58,19 +78,13 @@
         android:layout_marginBottom="16dp">
 
         <TextView
+            android:id="@+id/tvNombreStaff"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="ENTRENADOR: BETO ALMADA"
+            android:text="CARGANDO STAFF..."
             android:textSize="13sp"
             android:textStyle="bold"
             android:textColor="#555555" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="SEGUNDO ENTRENADOR: -"
-            android:textSize="12sp"
-            android:textColor="#777777" />
     </LinearLayout>
 
     <!-- SECCIÓN JUGADORES -->
@@ -188,7 +202,8 @@
                     android:layout_height="20dp"
                     android:src="@android:drawable/ic_menu_info_details"
                     app:tint="#42A5F5"
-                    android:layout_marginEnd="8dp"/>
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="Info" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -207,7 +222,7 @@
                 android:textColor="#FFFFFF"
                 android:textSize="15sp"
                 android:lineSpacingExtra="4dp"
-                android:text="SET 1: 25 - 20\nSET 2: 18 - 25" />
+                android:text="-" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 

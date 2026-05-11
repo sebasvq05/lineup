@@ -27,12 +27,19 @@ public class AdminActivity extends AppCompatActivity {
 
         // Botón Logout (Flecha arriba)
         ImageButton btnSettings = findViewById(R.id.btnSettings);
-        btnSettings.setOnClickListener(view -> finish());
+        btnSettings.setOnClickListener(view -> {
+            com.google.firebase.auth.FirebaseAuth.getInstance().signOut();
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        });
 
-        // Botón Alta Entrenadores (Ahora gestionado por usuarios en Firebase)
+        // Botón Alta Usuarios (Nuevo centro de mando)
         Button btnAltaEntrenadores = findViewById(R.id.btnGestionEntrenadores);
+        btnAltaEntrenadores.setText("GESTIONAR USUARIOS");
         btnAltaEntrenadores.setOnClickListener(v -> {
-            Intent intent = new Intent(this, GestionEntrenadoresActivity.class);
+            Intent intent = new Intent(this, GestionUsuariosActivity.class);
             startActivity(intent);
         });
 

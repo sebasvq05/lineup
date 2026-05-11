@@ -1,9 +1,12 @@
 package com.sebas.lineup;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -12,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
@@ -20,48 +24,112 @@ import java.util.List;
 public class JugadorActivity extends AppCompatActivity {
 
     private CompaneroAdapter adapter;
-    private Jugador miPerfil;
+    private Usuario miUsuario;
+    private View cardUnirse, cardFicha, cardEquipo;
+    private TextView tvCompanerosTitle;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_jugador);
 
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        cardUnirse = findViewById(R.id.cardUnirseEquipo);
+        cardFicha = findViewById(R.id.cardFichaTecnica);
+        cardEquipo = findViewById(R.id.cardInfoEquipo);
+        tvCompanerosTitle = findViewById(R.id.tvTituloCompaneros);
+
+        findViewById(R.id.btnBack).setOnClickListener(v -> {
+            FirebaseAuth.getInstance().signOut();
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        });
 
         RecyclerView rv = findViewById(R.id.rvCompaneros);
         rv.setLayoutManager(new LinearLayoutManager(this));
         adapter = new CompaneroAdapter(new ArrayList<>());
         rv.setAdapter(adapter);
 
-        // Para la demo, buscamos al primer jugador en la nube
-        cargarDatosPerfilFirebase();
+        EditText etCodigo = findViewById(R.id.etCodigoUnirse);
+        Button btnUnirse = findViewById(R.id.btnUnirseEquipo);
+
+        btnUnirse.setOnClickListener(v -> {
+            String cod = etCodigo.getText().toString().trim().toUpperCase();
+            if (cod.length() == 6) {
+                intentarUnirse(cod);
+            } else {
+                Toast.makeText(this, "El código debe tener 6 letras", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        cargarDatosUsuario();
     }
 
-    private void cargarDatosPerfilFirebase() {
-        FirebaseHelper.getJugadoresRef().limit(1).get().addOnSuccessListener(queryDocumentSnapshots -> {
-            if (!queryDocumentSnapshots.isEmpty()) {
-                miPerfil = queryDocumentSnapshots.getDocuments().get(0).toObject(Jugador.class);
-                miPerfil.setId(queryDocumentSnapshots.getDocuments().get(0).getId());
-                
-                actualizarUIPerfil();
-                if (miPerfil.getEquipoId() != null && !miPerfil.getEquipoId().isEmpty()) {
-                    cargarInfoEquipo(miPerfil.getEquipoId());
-                }
-            } else {
-                Toast.makeText(this, "No se encontraron perfiles de jugador", Toast.LENGTH_SHORT).show();
+    private void cargarDatosUsuario() {
+        String uid = FirebaseAuth.getInstance().getUid();
+        if (uid == null) return;
+
+        FirebaseHelper.getDb().collection("usuarios").document(uid).addSnapshotListener((doc, error) -> {
+            if (doc != null && doc.exists()) {
+                miUsuario = doc.toObject(Usuario.class);
+                actualizarInterfaz();
             }
         });
     }
 
-    private void actualizarUIPerfil() {
-        ((TextView) findViewById(R.id.tvNombrePerfil)).setText(miPerfil.getNombre());
-        ((TextView) findViewById(R.id.tvDorsalPerfil)).setText(miPerfil.getDorsal().isEmpty() ? "--" : miPerfil.getDorsal());
-        ((TextView) findViewById(R.id.tvPosicionPerfil)).setText(miPerfil.getPosicion());
+    private void actualizarInterfaz() {
+        ((TextView) findViewById(R.id.tvNombrePerfil)).setText(miUsuario.getNombre());
         
-        if (miPerfil.isCapitan()) {
-            findViewById(R.id.tvBadgeCapitan).setVisibility(View.VISIBLE);
+        String equipoId = miUsuario.getEquipoId();
+        if (equipoId == null || equipoId.isEmpty()) {
+            // No tiene equipo: mostrar solo tarjeta de unirse
+            cardUnirse.setVisibility(View.VISIBLE);
+            cardFicha.setVisibility(View.GONE);
+            cardEquipo.setVisibility(View.GONE);
+            tvCompanerosTitle.setVisibility(View.GONE);
+            adapter.updateList(new ArrayList<>());
+        } else {
+            // Tiene equipo: mostrar todo
+            cardUnirse.setVisibility(View.GONE);
+            cardFicha.setVisibility(View.VISIBLE);
+            cardEquipo.setVisibility(View.VISIBLE);
+            tvCompanerosTitle.setVisibility(View.VISIBLE);
+            
+            cargarInfoEquipo(equipoId);
+            cargarFichaTecnica(equipoId);
         }
+    }
+
+    private void intentarUnirse(String codigo) {
+        FirebaseHelper.getEquiposRef().whereEqualTo("codigoInvitacion", codigo).get()
+            .addOnSuccessListener(queryDocumentSnapshots -> {
+                if (!queryDocumentSnapshots.isEmpty()) {
+                    String equipoId = queryDocumentSnapshots.getDocuments().get(0).getId();
+                    // Actualizar el usuario con el nuevo equipoId
+                    FirebaseHelper.getDb().collection("usuarios").document(miUsuario.getUid())
+                            .update("equipoId", equipoId)
+                            .addOnSuccessListener(aVoid -> Toast.makeText(this, "¡Bienvenido al equipo!", Toast.LENGTH_SHORT).show());
+                } else {
+                    Toast.makeText(this, "Código no válido", Toast.LENGTH_SHORT).show();
+                }
+            });
+    }
+
+    private void cargarFichaTecnica(String equipoId) {
+        // Buscamos si el admin ya creó un objeto Jugador para este usuario (opcional)
+        // Por ahora lo simplificamos y mostramos datos genéricos o buscamos por nombre
+        FirebaseHelper.getJugadoresPorEquipo(equipoId).get().addOnSuccessListener(querySnapshot -> {
+            for (QueryDocumentSnapshot doc : querySnapshot) {
+                Jugador j = doc.toObject(Jugador.class);
+                if (j.getNombre().equalsIgnoreCase(miUsuario.getNombre())) {
+                    ((TextView) findViewById(R.id.tvDorsalPerfil)).setText(j.getDorsal());
+                    ((TextView) findViewById(R.id.tvPosicionPerfil)).setText(j.getPosicion());
+                    if (j.isCapitan()) findViewById(R.id.tvBadgeCapitan).setVisibility(View.VISIBLE);
+                    break;
+                }
+            }
+        });
     }
 
     private void cargarInfoEquipo(String equipoId) {
@@ -69,8 +137,20 @@ public class JugadorActivity extends AppCompatActivity {
             Equipo equipo = documentSnapshot.toObject(Equipo.class);
             if (equipo != null) {
                 ((TextView) findViewById(R.id.tvNombreEquipoPerfil)).setText(equipo.getNombre());
-                // El nombre del entrenador lo sacaremos de la colección usuarios más adelante
-                ((TextView) findViewById(R.id.tvEntrenadorPerfil)).setText("Entrenador");
+                
+                if (equipo.getEntrenadorNombre() != null && !equipo.getEntrenadorNombre().isEmpty()) {
+                    ((TextView) findViewById(R.id.tvEntrenadorPerfil)).setText(equipo.getEntrenadorNombre());
+                } else {
+                    String entId = equipo.getEntrenadorId();
+                    if (entId != null && !entId.isEmpty()) {
+                        FirebaseHelper.getDb().collection("usuarios").document(entId).get().addOnSuccessListener(uDoc -> {
+                            String name = uDoc.getString("nombre");
+                            ((TextView) findViewById(R.id.tvEntrenadorPerfil)).setText(name);
+                            // Actualizar el equipo con el nombre para futuras consultas
+                            FirebaseHelper.getEquiposRef().document(equipoId).update("entrenadorNombre", name);
+                        });
+                    }
+                }
 
                 // Cargar compañeros
                 FirebaseHelper.getJugadoresPorEquipo(equipoId).addSnapshotListener((value, error) -> {
@@ -78,8 +158,7 @@ public class JugadorActivity extends AppCompatActivity {
                         List<Jugador> companeros = new ArrayList<>();
                         for (QueryDocumentSnapshot doc : value) {
                             Jugador j = doc.toObject(Jugador.class);
-                            j.setId(doc.getId());
-                            if (!j.getId().equals(miPerfil.getId())) {
+                            if (!j.getNombre().equalsIgnoreCase(miUsuario.getNombre())) {
                                 companeros.add(j);
                             }
                         }
@@ -92,13 +171,8 @@ public class JugadorActivity extends AppCompatActivity {
 
     class CompaneroAdapter extends RecyclerView.Adapter<CompaneroAdapter.ViewHolder> {
         private List<Jugador> lista;
-
         CompaneroAdapter(List<Jugador> lista) { this.lista = lista; }
-
-        void updateList(List<Jugador> newList) {
-            this.lista = newList;
-            notifyDataSetChanged();
-        }
+        void updateList(List<Jugador> newList) { this.lista = newList; notifyDataSetChanged(); }
 
         @NonNull
         @Override

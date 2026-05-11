@@ -74,6 +74,17 @@ public class GestionEquiposActivity extends AppCompatActivity {
                     Equipo e = doc.toObject(Equipo.class);
                     e.setId(doc.getId());
                     listaEquipos.add(e);
+                    
+                    // Si el nombre del entrenador falta en Firestore, lo recuperamos y guardamos
+                    if ((e.getEntrenadorNombre() == null || e.getEntrenadorNombre().isEmpty()) && 
+                        (e.getEntrenadorId() != null && !e.getEntrenadorId().isEmpty())) {
+                        FirebaseHelper.getDb().collection("usuarios").document(e.getEntrenadorId()).get().addOnSuccessListener(uDoc -> {
+                            if (uDoc.exists()) {
+                                String name = uDoc.getString("nombre");
+                                FirebaseHelper.getEquiposRef().document(doc.getId()).update("entrenadorNombre", name);
+                            }
+                        });
+                    }
                 }
                 adapter.updateList(listaEquipos);
             }
@@ -193,6 +204,7 @@ public class GestionEquiposActivity extends AppCompatActivity {
                     .setTitle(R.string.seleccionar_entrenador)
                     .setSingleChoiceItems(nombres, actualIndex, (dialog, which) -> {
                         equipo.setEntrenadorId(entrenadores.get(which).getUid());
+                        equipo.setEntrenadorNombre(entrenadores.get(which).getNombre());
                         FirebaseHelper.getEquiposRef().document(equipo.getId()).set(equipo);
                         dialog.dismiss();
                     })
@@ -254,10 +266,15 @@ public class GestionEquiposActivity extends AppCompatActivity {
             });
 
             // Mostrar nombre del entrenador
-            if (e.getEntrenadorId() != null && !e.getEntrenadorId().isEmpty()) {
+            if (e.getEntrenadorNombre() != null && !e.getEntrenadorNombre().isEmpty()) {
+                holder.tvEntrenador.setText(getString(R.string.entrenador_asignado, e.getEntrenadorNombre()));
+            } else if (e.getEntrenadorId() != null && !e.getEntrenadorId().isEmpty()) {
                 FirebaseHelper.getDb().collection("usuarios").document(e.getEntrenadorId()).get().addOnSuccessListener(doc -> {
                     if (doc.exists()) {
-                        holder.tvEntrenador.setText(getString(R.string.entrenador_asignado, doc.getString("nombre")));
+                        String name = doc.getString("nombre");
+                        holder.tvEntrenador.setText(getString(R.string.entrenador_asignado, name));
+                        // Actualizar para la próxima vez
+                        FirebaseHelper.getEquiposRef().document(e.getId()).update("entrenadorNombre", name);
                     } else {
                         holder.tvEntrenador.setText(R.string.sin_entrenador);
                     }
