@@ -56,7 +56,7 @@ public class ResumenPartidoActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnFinalizarPartido).setOnClickListener(v -> {
-            // Cuando se finaliza el partido, guardamos el resultado global en el documento del partido
+            // Guardamos el resultado de los sets en el documento del partido al terminar
             FirebaseHelper.getPartidosRef().document(partidoId)
                     .update("setsLocal", setsLocal, "setsVisitante", setsVisitante, "finalizado", true)
                     .addOnSuccessListener(aVoid -> finish());
@@ -82,7 +82,7 @@ public class ResumenPartidoActivity extends AppCompatActivity {
                         if (sr.getPuntosLocal() > sr.getPuntosVisitante()) setsLocal++;
                         else if (sr.getPuntosVisitante() > sr.getPuntosLocal()) setsVisitante++;
 
-                        // Creamos una fila para cada set
+                        // Una fila para cada set
                         LinearLayout row = new LinearLayout(this);
                         row.setOrientation(LinearLayout.HORIZONTAL);
                         row.setGravity(Gravity.CENTER);
@@ -116,18 +116,18 @@ public class ResumenPartidoActivity extends AppCompatActivity {
                     ((Button) findViewById(R.id.btnProximoSet)).setText("CREAR ALINEACIÓN SET " + proximoNumeroSet);
                     ((TextView) findViewById(R.id.tvSetsGlobal)).setText("SETS: " + setsLocal + " — " + setsVisitante);
 
-                    // Lógica para mostrar/ocultar botones
+                    // Mostramos botones según el estado del partido
                     Button btnFinalizar = findViewById(R.id.btnFinalizarPartido);
                     Button btnProximo = findViewById(R.id.btnProximoSet);
 
                     if (setsLocal >= 3 || setsVisitante >= 3) {
-                        // El partido ha terminado oficialmente (al mejor de 5)
+                        // El partido ya ha terminado (al mejor de 5)
                         btnProximo.setVisibility(View.GONE);
                         btnFinalizar.setVisibility(View.VISIBLE);
                     } else {
                         // El partido sigue
                         btnProximo.setVisibility(View.VISIBLE);
-                        // Ocultamos "Finalizar" para obligar a que se llegue a 3 sets (o si prefieres dejarlo por si acaso)
+                        // No dejamos finalizar si no han llegado a 3 sets
                         btnFinalizar.setVisibility(View.GONE);
                     }
                 });

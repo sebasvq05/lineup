@@ -36,7 +36,7 @@
             android:layout_marginStart="8dp" />
     </LinearLayout>
 
-    <!-- CAMPO DE VOLEIBOL -->
+    <!-- CAMPO -->
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -50,14 +50,14 @@
             android:background="#2E5C9A"
             android:padding="8dp">
 
-            <!-- LÍNEAS EXTERIORES DEL CAMPO (Borde blanco nítido) -->
+            <!-- Borde del campo -->
             <View
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@drawable/borde_campo"
                 android:layout_margin="2dp" />
 
-            <!-- Red (Línea superior profesional) -->
+            <!-- Red -->
             <View
                 android:id="@+id/redVoley"
                 android:layout_width="match_parent"
@@ -66,7 +66,7 @@
                 android:layout_alignParentTop="true"
                 android:layout_marginHorizontal="2dp" />
 
-            <!-- Línea de ataque (3 metros - Bajada un poco más para perfeccionar la relación 3m/6m) -->
+            <!-- Línea de 3 metros -->
             <View
                 android:id="@+id/lineaAtaque"
                 android:layout_width="match_parent"
@@ -75,7 +75,7 @@
                 android:layout_marginTop="220dp"
                 android:layout_marginHorizontal="2dp" />
 
-            <!-- ZONA DE ATAQUE (4, 3, 2) - Centrados perfectamente entre la Red y la Línea de Ataque -->
+            <!-- ATAQUE (4, 3, 2) -->
             <LinearLayout
                 android:id="@+id/zonaAtaque"
                 android:layout_width="match_parent"

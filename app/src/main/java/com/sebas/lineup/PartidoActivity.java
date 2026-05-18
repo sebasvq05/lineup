@@ -25,7 +25,7 @@ public class PartidoActivity extends AppCompatActivity {
     
     private Jugador[] originalesCambiados = new Jugador[6];
     private boolean[] posicionCerrada = new boolean[6];
-    // Jugadores que ya han entrado y salido y están bloqueados permanentemente en el set
+    // Lista de nombres de jugadores que ya no pueden entrar/salir este set
     private Set<String> jugadoresBloqueados = new HashSet<>();
 
     private String partidoId;
@@ -62,7 +62,7 @@ public class PartidoActivity extends AppCompatActivity {
             tvNombrePartido.setText("PARTIDO VS " + nombreRival);
         }
 
-        // Marcador táctico (Los números son los botones)
+        // Puntos (hacer clic en el número suma)
         tvMarcadorLocal.setOnClickListener(v -> {
             puntosLocal++;
             tvMarcadorLocal.setText(String.valueOf(puntosLocal));
@@ -119,7 +119,7 @@ public class PartidoActivity extends AppCompatActivity {
     private void gestionarTimeout(boolean isLocal) {
         if (isLocal) {
             if (timeoutsLocal < 2) {
-                indicatorsLocal[timeoutsLocal].setColorFilter(Color.parseColor("#FFD700")); // Dorado para indicar consumido/activo
+                indicatorsLocal[timeoutsLocal].setColorFilter(Color.parseColor("#FFD700")); // Dorado = pedido
                 timeoutsLocal++;
             }
         } else {
@@ -156,7 +156,7 @@ public class PartidoActivity extends AppCompatActivity {
     }
 
     private void rotar() {
-        // 1. Capturar posiciones actuales antes de cambiar los datos
+        // 1. Guardamos posiciones antes de mover nada
         float[][] coords = new float[6][2];
         for (int i = 0; i < 6; i++) {
             View slot = findViewById(getSlotId(i));
@@ -164,7 +164,7 @@ public class PartidoActivity extends AppCompatActivity {
             coords[i][1] = slot.getY();
         }
 
-        // 2. Rotación lógica de los datos
+        // 2. Rotación lógica de los jugadores
         Jugador tempJ = enCampo.get(0);
         Jugador tempOriginal = originalesCambiados[0];
         boolean tempCerrada = posicionCerrada[0];
@@ -178,12 +178,7 @@ public class PartidoActivity extends AppCompatActivity {
         originalesCambiados[5] = tempOriginal;
         posicionCerrada[5] = tempCerrada;
 
-        // 3. Animación de traslación física
-        // El de la pos 2 (índice 1) va a la pos 1 (índice 0), etc.
-        // Pero como ya hemos cambiado los datos en 'enCampo', simplemente animamos
-        // cada slot desde su posición de "origen" (donde debería estar el jugador que acaba de llegar)
-        // a su posición real de destino.
-        
+        // 3. Animación de movimiento
         actualizarVistaCampo();
 
         for (int i = 0; i < 6; i++) {

@@ -17,7 +17,7 @@ import java.util.Map;
 public class AlineacionActivity extends AppCompatActivity {
 
     private ArrayList<Jugador> jugadoresDisponibles;
-    // Mapa para saber qué jugador está en qué posición (ID de la vista -> Jugador)
+    // Mapa para saber qué jugador va en cada posición (ID vista -> Jugador)
     private Map<Integer, Jugador> asignaciones = new HashMap<>();
     
     private String partidoId;
@@ -45,7 +45,7 @@ public class AlineacionActivity extends AppCompatActivity {
         ImageView btnBack = findViewById(R.id.btnBackAlineacion);
         btnBack.setOnClickListener(v -> finish());
 
-        // Configuramos los clics en los contenedores de posición
+        // Clics en las posiciones del campo
         setupPosition(R.id.click1, R.id.pos1, R.id.name1, R.id.role1);
         setupPosition(R.id.click2, R.id.pos2, R.id.name2, R.id.role2);
         setupPosition(R.id.click3, R.id.pos3, R.id.name3, R.id.role3);
@@ -68,7 +68,7 @@ public class AlineacionActivity extends AppCompatActivity {
                 alineacionFinal.add(asignaciones.get(R.id.click6));
                 
                 if (partidoId != null) {
-                    // Si venimos de un flujo de partido, vamos a la pantalla de juego
+                    // Si venimos de un partido, vamos a la pantalla de juego
                     Intent intent = new Intent(this, PartidoActivity.class);
                     intent.putExtra("ALINEACION_INICIAL", alineacionFinal);
                     intent.putExtra("PLANTILLA_TOTAL", jugadoresDisponibles);
@@ -78,7 +78,7 @@ public class AlineacionActivity extends AppCompatActivity {
                     startActivity(intent);
                     finish();
                 } else {
-                    // Comportamiento antiguo (solo guardar formación)
+                    // Si solo estamos guardando la formación
                     Intent resultIntent = new Intent();
                     resultIntent.putExtra("ALINEACION_FINAL", alineacionFinal);
                     setResult(RESULT_OK, resultIntent);
@@ -106,12 +106,12 @@ public class AlineacionActivity extends AppCompatActivity {
             return;
         }
 
-        // Filtrar jugadores que NO estén ya asignados a OTRA posición
+        // Filtramos jugadores que no estén ya en otra posición
         ArrayList<Jugador> filtrados = new ArrayList<>();
         for (Jugador j : jugadoresDisponibles) {
             boolean yaAsignado = false;
             for (Map.Entry<Integer, Jugador> entry : asignaciones.entrySet()) {
-                // Si el jugador está en el mapa Y no es el que estamos editando en esta posición específica
+                // Si el jugador ya está en el mapa y no es esta posición exacta
                 if (entry.getValue().getNombre().equals(j.getNombre()) && entry.getKey() != layoutId) {
                     yaAsignado = true;
                     break;
