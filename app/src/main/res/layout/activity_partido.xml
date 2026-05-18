@@ -158,32 +158,38 @@
             <LinearLayout android:id="@+id/slot4" android:layout_width="80dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginTop="80dp" android:layout_marginStart="20dp">
                 <TextView android:id="@+id/ball4" android:layout_width="56dp" android:layout_height="56dp" android:gravity="center" android:background="@drawable/fondo_dorsal" android:textColor="#6200EE" android:textStyle="bold" android:textSize="18sp"/>
                 <TextView android:id="@+id/namePartido4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/rolePartido4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#D1D1D1" android:textSize="9sp" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
 
             <LinearLayout android:id="@+id/slot3" android:layout_width="80dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginTop="80dp" android:layout_centerHorizontal="true">
                 <TextView android:id="@+id/ball3" android:layout_width="56dp" android:layout_height="56dp" android:gravity="center" android:background="@drawable/fondo_dorsal" android:textColor="#6200EE" android:textStyle="bold" android:textSize="18sp"/>
                 <TextView android:id="@+id/namePartido3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/rolePartido3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#D1D1D1" android:textSize="9sp" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
 
             <LinearLayout android:id="@+id/slot2" android:layout_width="80dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginTop="80dp" android:layout_alignParentEnd="true" android:layout_marginEnd="20dp">
                 <TextView android:id="@+id/ball2" android:layout_width="56dp" android:layout_height="56dp" android:gravity="center" android:background="@drawable/fondo_dorsal" android:textColor="#6200EE" android:textStyle="bold" android:textSize="18sp"/>
                 <TextView android:id="@+id/namePartido2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/rolePartido2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#D1D1D1" android:textSize="9sp" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
 
             <LinearLayout android:id="@+id/slot5" android:layout_width="80dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_below="@id/lineaAtaquePartido" android:layout_marginTop="140dp" android:layout_marginStart="20dp">
                 <TextView android:id="@+id/ball5" android:layout_width="56dp" android:layout_height="56dp" android:gravity="center" android:background="@drawable/fondo_dorsal" android:textColor="#6200EE" android:textStyle="bold" android:textSize="18sp"/>
                 <TextView android:id="@+id/namePartido5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/rolePartido5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#D1D1D1" android:textSize="9sp" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
 
             <LinearLayout android:id="@+id/slot6" android:layout_width="80dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_below="@id/lineaAtaquePartido" android:layout_marginTop="140dp" android:layout_centerHorizontal="true">
                 <TextView android:id="@+id/ball6" android:layout_width="56dp" android:layout_height="56dp" android:gravity="center" android:background="@drawable/fondo_dorsal" android:textColor="#6200EE" android:textStyle="bold" android:textSize="18sp"/>
                 <TextView android:id="@+id/namePartido6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/rolePartido6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#D1D1D1" android:textSize="9sp" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
 
             <!-- POSICIÓN 1 (ALINEADA CON 5 Y 6) -->
             <LinearLayout android:id="@+id/slot1" android:layout_width="80dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_below="@id/lineaAtaquePartido" android:layout_marginTop="140dp" android:layout_alignParentEnd="true" android:layout_marginEnd="20dp">
                 <TextView android:id="@+id/ball1" android:layout_width="56dp" android:layout_height="56dp" android:gravity="center" android:background="@drawable/fondo_dorsal" android:textColor="#6200EE" android:textStyle="bold" android:textSize="18sp"/>
                 <TextView android:id="@+id/namePartido1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/rolePartido1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#D1D1D1" android:textSize="9sp" android:maxLines="1" android:ellipsize="end"/>
             </LinearLayout>
 
         </RelativeLayout>

@@ -51,7 +51,6 @@ public class HistorialPartidosActivity extends AppCompatActivity {
     private void cargarPartidos() {
         FirebaseHelper.getPartidosRef()
                 .whereEqualTo("equipoId", equipoId)
-                .orderBy("fecha", Query.Direction.DESCENDING)
                 .get()
                 .addOnSuccessListener(querySnapshot -> {
                     listaPartidos.clear();

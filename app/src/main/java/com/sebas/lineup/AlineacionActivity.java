@@ -46,12 +46,12 @@ public class AlineacionActivity extends AppCompatActivity {
         btnBack.setOnClickListener(v -> finish());
 
         // Configuramos los clics en los contenedores de posición
-        setupPosition(R.id.click1, R.id.pos1, R.id.name1);
-        setupPosition(R.id.click2, R.id.pos2, R.id.name2);
-        setupPosition(R.id.click3, R.id.pos3, R.id.name3);
-        setupPosition(R.id.click4, R.id.pos4, R.id.name4);
-        setupPosition(R.id.click5, R.id.pos5, R.id.name5);
-        setupPosition(R.id.click6, R.id.pos6, R.id.name6);
+        setupPosition(R.id.click1, R.id.pos1, R.id.name1, R.id.role1);
+        setupPosition(R.id.click2, R.id.pos2, R.id.name2, R.id.role2);
+        setupPosition(R.id.click3, R.id.pos3, R.id.name3, R.id.role3);
+        setupPosition(R.id.click4, R.id.pos4, R.id.name4, R.id.role4);
+        setupPosition(R.id.click5, R.id.pos5, R.id.name5, R.id.role5);
+        setupPosition(R.id.click6, R.id.pos6, R.id.name6, R.id.role6);
 
         btnAccion.setOnClickListener(v -> {
             if (asignaciones.size() < 6) {
@@ -89,17 +89,18 @@ public class AlineacionActivity extends AppCompatActivity {
         });
     }
 
-    private void setupPosition(int layoutId, int posId, int nameId) {
+    private void setupPosition(int layoutId, int posId, int nameId, int roleId) {
         LinearLayout layout = findViewById(layoutId);
         TextView tvPos = findViewById(posId);
         TextView tvName = findViewById(nameId);
+        TextView tvRole = findViewById(roleId);
 
         layout.setOnClickListener(v -> {
-            mostrarDialogoSeleccion(layoutId, tvPos, tvName);
+            mostrarDialogoSeleccion(layoutId, tvPos, tvName, tvRole);
         });
     }
 
-    private void mostrarDialogoSeleccion(int layoutId, TextView tvPos, TextView tvName) {
+    private void mostrarDialogoSeleccion(int layoutId, TextView tvPos, TextView tvName, TextView tvRole) {
         if (jugadoresDisponibles == null || jugadoresDisponibles.isEmpty()) {
             Toast.makeText(this, "No hay jugadores en la plantilla", Toast.LENGTH_SHORT).show();
             return;
@@ -123,7 +124,12 @@ public class AlineacionActivity extends AppCompatActivity {
 
         String[] nombres = new String[filtrados.size() + 1];
         for (int i = 0; i < filtrados.size(); i++) {
-            nombres[i] = filtrados.get(i).getDorsal() + " - " + filtrados.get(i).getNombre();
+            Jugador j = filtrados.get(i);
+            String item = j.getDorsal() + " - " + j.getNombre();
+            if (j.getPosicion() != null && !j.getPosicion().isEmpty()) {
+                item += " (" + j.getPosicion() + ")";
+            }
+            nombres[i] = item;
         }
         nombres[filtrados.size()] = "Vaciar posición";
 
@@ -137,6 +143,7 @@ public class AlineacionActivity extends AppCompatActivity {
                 tvPos.setText(getPosNumber(layoutId));
                 tvPos.setTextColor(Color.WHITE);
                 tvName.setText("");
+                tvRole.setText("");
             } else {
                 // Opción Seleccionar
                 Jugador seleccionado = filtrados.get(which);
@@ -146,6 +153,11 @@ public class AlineacionActivity extends AppCompatActivity {
                 tvPos.setText(seleccionado.getDorsal());
                 tvPos.setTextColor(Color.parseColor("#6200EE"));
                 tvName.setText(seleccionado.getNombre());
+                if (seleccionado.getPosicion() != null && !seleccionado.getPosicion().isEmpty()) {
+                    tvRole.setText("(" + seleccionado.getPosicion() + ")");
+                } else {
+                    tvRole.setText("");
+                }
             }
         });
         builder.show();

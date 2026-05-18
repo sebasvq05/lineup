@@ -3,6 +3,8 @@ package com.sebas.lineup;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -53,7 +55,12 @@ public class ResumenPartidoActivity extends AppCompatActivity {
             finish();
         });
 
-        findViewById(R.id.btnFinalizarPartido).setOnClickListener(v -> finish());
+        findViewById(R.id.btnFinalizarPartido).setOnClickListener(v -> {
+            // Cuando se finaliza el partido, guardamos el resultado global en el documento del partido
+            FirebaseHelper.getPartidosRef().document(partidoId)
+                    .update("setsLocal", setsLocal, "setsVisitante", setsVisitante, "finalizado", true)
+                    .addOnSuccessListener(aVoid -> finish());
+        });
     }
 
     private void cargarSetsDesdeFirestore() {
@@ -75,17 +82,54 @@ public class ResumenPartidoActivity extends AppCompatActivity {
                         if (sr.getPuntosLocal() > sr.getPuntosVisitante()) setsLocal++;
                         else if (sr.getPuntosVisitante() > sr.getPuntosLocal()) setsVisitante++;
 
-                        TextView tvSet = new TextView(this);
-                        tvSet.setText(sr.getPuntosLocal() + " — " + sr.getPuntosVisitante());
-                        tvSet.setTextSize(24);
-                        tvSet.setGravity(Gravity.CENTER);
-                        tvSet.setPadding(0, 10, 0, 10);
-                        contenedor.addView(tvSet);
+                        // Creamos una fila para cada set
+                        LinearLayout row = new LinearLayout(this);
+                        row.setOrientation(LinearLayout.HORIZONTAL);
+                        row.setGravity(Gravity.CENTER);
+                        row.setPadding(0, 10, 0, 10);
+                        
+                        TextView tvPuntosL = new TextView(this);
+                        tvPuntosL.setText(String.valueOf(sr.getPuntosLocal()));
+                        tvPuntosL.setTextSize(24);
+                        tvPuntosL.setGravity(Gravity.CENTER);
+                        tvPuntosL.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
+                        
+                        TextView tvGuion = new TextView(this);
+                        tvGuion.setText("—");
+                        tvGuion.setTextSize(20);
+                        tvGuion.setPadding(16, 0, 16, 0);
+                        
+                        TextView tvPuntosV = new TextView(this);
+                        tvPuntosV.setText(String.valueOf(sr.getPuntosVisitante()));
+                        tvPuntosV.setTextSize(24);
+                        tvPuntosV.setGravity(Gravity.CENTER);
+                        tvPuntosV.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
+
+                        row.addView(tvPuntosL);
+                        row.addView(tvGuion);
+                        row.addView(tvPuntosV);
+                        
+                        contenedor.addView(row);
                     }
                     
                     proximoNumeroSet = maxSet + 1;
-                    ((Button) findViewById(R.id.btnProximoSet)).setText("PREPARAR SET " + proximoNumeroSet);
-                    ((TextView) findViewById(R.id.tvSetsGlobal)).setText("sets: " + setsLocal + " — " + setsVisitante);
+                    ((Button) findViewById(R.id.btnProximoSet)).setText("CREAR ALINEACIÓN SET " + proximoNumeroSet);
+                    ((TextView) findViewById(R.id.tvSetsGlobal)).setText("SETS: " + setsLocal + " — " + setsVisitante);
+
+                    // Lógica para mostrar/ocultar botones
+                    Button btnFinalizar = findViewById(R.id.btnFinalizarPartido);
+                    Button btnProximo = findViewById(R.id.btnProximoSet);
+
+                    if (setsLocal >= 3 || setsVisitante >= 3) {
+                        // El partido ha terminado oficialmente (al mejor de 5)
+                        btnProximo.setVisibility(View.GONE);
+                        btnFinalizar.setVisibility(View.VISIBLE);
+                    } else {
+                        // El partido sigue
+                        btnProximo.setVisibility(View.VISIBLE);
+                        // Ocultamos "Finalizar" para obligar a que se llegue a 3 sets (o si prefieres dejarlo por si acaso)
+                        btnFinalizar.setVisibility(View.GONE);
+                    }
                 });
     }
 }

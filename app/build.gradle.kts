@@ -43,12 +43,6 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.material)
 
-    // Room
-    implementation(libs.room.runtime)
-    annotationProcessor(libs.room.compiler)
-    // Para soporte de LiveData/Coroutines si hiciera falta
-    implementation(libs.room.ktx)
-
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

@@ -35,6 +35,7 @@ public class PartidoActivity extends AppCompatActivity {
 
     private TextView[] tvBalls = new TextView[6];
     private TextView[] tvNames = new TextView[6];
+    private TextView[] tvRoles = new TextView[6];
     private TextView tvMarcadorLocal, tvMarcadorVisitante, tvContadorCambios;
     private android.widget.ImageView[] indicatorsLocal = new android.widget.ImageView[2];
     private android.widget.ImageView[] indicatorsVisit = new android.widget.ImageView[2];
@@ -107,12 +108,12 @@ public class PartidoActivity extends AppCompatActivity {
         indicatorsVisit[0] = findViewById(R.id.to_visit_1);
         indicatorsVisit[1] = findViewById(R.id.to_visit_2);
 
-        tvBalls[0] = findViewById(R.id.ball1); tvNames[0] = findViewById(R.id.namePartido1);
-        tvBalls[1] = findViewById(R.id.ball2); tvNames[1] = findViewById(R.id.namePartido2);
-        tvBalls[2] = findViewById(R.id.ball3); tvNames[2] = findViewById(R.id.namePartido3);
-        tvBalls[3] = findViewById(R.id.ball4); tvNames[3] = findViewById(R.id.namePartido4);
-        tvBalls[4] = findViewById(R.id.ball5); tvNames[4] = findViewById(R.id.namePartido5);
-        tvBalls[5] = findViewById(R.id.ball6); tvNames[5] = findViewById(R.id.namePartido6);
+        tvBalls[0] = findViewById(R.id.ball1); tvNames[0] = findViewById(R.id.namePartido1); tvRoles[0] = findViewById(R.id.rolePartido1);
+        tvBalls[1] = findViewById(R.id.ball2); tvNames[1] = findViewById(R.id.namePartido2); tvRoles[1] = findViewById(R.id.rolePartido2);
+        tvBalls[2] = findViewById(R.id.ball3); tvNames[2] = findViewById(R.id.namePartido3); tvRoles[2] = findViewById(R.id.rolePartido3);
+        tvBalls[3] = findViewById(R.id.ball4); tvNames[3] = findViewById(R.id.namePartido4); tvRoles[3] = findViewById(R.id.rolePartido4);
+        tvBalls[4] = findViewById(R.id.ball5); tvNames[4] = findViewById(R.id.namePartido5); tvRoles[4] = findViewById(R.id.rolePartido5);
+        tvBalls[5] = findViewById(R.id.ball6); tvNames[5] = findViewById(R.id.namePartido6); tvRoles[5] = findViewById(R.id.rolePartido6);
     }
 
     private void gestionarTimeout(boolean isLocal) {
@@ -134,6 +135,11 @@ public class PartidoActivity extends AppCompatActivity {
             Jugador j = enCampo.get(i);
             tvBalls[i].setText(j.getDorsal());
             tvNames[i].setText(j.getNombre());
+            if (j.getPosicion() != null && !j.getPosicion().isEmpty()) {
+                tvRoles[i].setText("(" + j.getPosicion() + ")");
+            } else {
+                tvRoles[i].setText("");
+            }
 
             if (posicionCerrada[i]) {
                 tvBalls[i].setBackgroundResource(R.drawable.fondo_jugador_cerrado);
@@ -285,7 +291,14 @@ public class PartidoActivity extends AppCompatActivity {
             }
 
             String[] nombres = new String[banquillo.size()];
-            for (int i = 0; i < banquillo.size(); i++) nombres[i] = "🟢 " + banquillo.get(i).getDorsal() + " - " + banquillo.get(i).getNombre();
+            for (int i = 0; i < banquillo.size(); i++) {
+                Jugador b = banquillo.get(i);
+                String item = "🟢 " + b.getDorsal() + " - " + b.getNombre();
+                if (b.getPosicion() != null && !b.getPosicion().isEmpty()) {
+                    item += " (" + b.getPosicion() + ")";
+                }
+                nombres[i] = item;
+            }
 
             new AlertDialog.Builder(this)
                 .setTitle("Sustitución: Sale " + actual.getNombre() + " (🔴)")
@@ -329,7 +342,7 @@ public class PartidoActivity extends AppCompatActivity {
             FirebaseHelper.getPartidosRef().document(partidoId).collection("sets").add(sr);
 
             new AlertDialog.Builder(this)
-                .setTitle("¡Set Finalizado!")
+                .setTitle("SET FINALIZADO:")
                 .setMessage("Ganador: " + (ganador.equals("LOCAL") ? "INFANTIL A" : nombreRival) + "\nMarcador: " + puntosLocal + " - " + puntosVisitante)
                 .setCancelable(false)
                 .setPositiveButton("Ver Resumen", (d, w) -> {

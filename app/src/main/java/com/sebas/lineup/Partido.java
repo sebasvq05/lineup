@@ -1,14 +1,10 @@
 package com.sebas.lineup;
 
 import androidx.annotation.NonNull;
-import androidx.room.Entity;
-import androidx.room.PrimaryKey;
 
 import java.io.Serializable;
 
-@Entity(tableName = "partidos")
 public class Partido implements Serializable {
-    @PrimaryKey
     @NonNull
     private String id = "";
     private long fecha;
