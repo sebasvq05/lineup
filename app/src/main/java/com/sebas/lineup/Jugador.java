@@ -17,6 +17,7 @@ public class Jugador implements Serializable {
     private String posicion = "";
     private boolean capitan = false;
     private String equipoId = ""; // ID del equipo en Firestore
+    private String usuarioId = ""; // UID del usuario si está vinculado
 
     // Constructor vacío requerido por Firestore
     public Jugador() {}
@@ -55,4 +56,7 @@ public class Jugador implements Serializable {
 
     public String getEquipoId() { return equipoId; }
     public void setEquipoId(String equipoId) { this.equipoId = equipoId; }
+
+    public String getUsuarioId() { return usuarioId; }
+    public void setUsuarioId(String usuarioId) { this.usuarioId = usuarioId; }
 }

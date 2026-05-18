@@ -39,13 +39,64 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/header" />
 
+    <LinearLayout
+        android:id="@+id/layoutFiltros"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="8dp"
+        android:background="#FFFFFF"
+        android:elevation="2dp"
+        android:gravity="center_vertical"
+        app:layout_constraintTop_toBottomOf="@id/header">
+
+        <EditText
+            android:id="@+id/etBuscarUsuario"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="Buscar..."
+            android:textSize="14sp"
+            android:padding="10dp"
+            android:background="@drawable/fondo_caja"
+            android:inputType="text"
+            android:layout_marginEnd="8dp" />
+
+        <CheckBox
+            android:id="@+id/cbSoloEntrenadores"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ent."
+            android:textSize="10sp"
+            android:layout_marginEnd="2dp"
+            android:padding="0dp" />
+
+        <CheckBox
+            android:id="@+id/cbSoloJugadores"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Jug."
+            android:textSize="10sp"
+            android:layout_marginEnd="2dp"
+            android:padding="0dp" />
+
+        <CheckBox
+            android:id="@+id/cbSoloPendientes"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Pend."
+            android:textSize="10sp"
+            android:padding="0dp" />
+
+    </LinearLayout>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvEntrenadores"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:padding="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/header" />
+        app:layout_constraintTop_toBottomOf="@id/layoutFiltros" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAddEntrenador"

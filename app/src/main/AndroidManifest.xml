@@ -33,6 +33,15 @@
             android:name=".GestionJugadoresActivity"
             android:exported="false" />
         <activity
+            android:name=".HistorialPartidosActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ResumenPartidoActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AsistenciaActivity"
+            android:exported="false" />
+        <activity
             android:name=".GestionEntrenadoresActivity"
             android:exported="false" />
         <activity

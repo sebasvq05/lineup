@@ -23,6 +23,16 @@
             android:gravity="center"
             android:background="@drawable/fondo_marcador">
 
+            <TextView
+                android:id="@+id/tvNombrePartido"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="EQUIPO VS RIVAL"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
             <!-- TIEMPOS MUERTOS Y MARCADOR -->
             <LinearLayout
                 android:layout_width="match_parent"

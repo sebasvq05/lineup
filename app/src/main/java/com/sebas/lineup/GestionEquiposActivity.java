@@ -258,8 +258,8 @@ public class GestionEquiposActivity extends AppCompatActivity {
                 holder.btnVer.setVisibility(View.VISIBLE);
             }
 
-            // Contar jugadores en tiempo real
-            FirebaseHelper.getJugadoresPorEquipo(e.getId()).addSnapshotListener((value, error) -> {
+            // Contar miembros (Usuarios reales en el equipo)
+            FirebaseHelper.getUsuariosRef().whereEqualTo("equipoId", e.getId()).addSnapshotListener((value, error) -> {
                 if (value != null) {
                     holder.tvNum.setText(getString(R.string.jugadores_contador, value.size()));
                 }
@@ -267,14 +267,16 @@ public class GestionEquiposActivity extends AppCompatActivity {
 
             // Mostrar nombre del entrenador
             if (e.getEntrenadorNombre() != null && !e.getEntrenadorNombre().isEmpty()) {
-                holder.tvEntrenador.setText(getString(R.string.entrenador_asignado, e.getEntrenadorNombre()));
+                holder.tvEntrenador.setText("ENTRENADOR: " + e.getEntrenadorNombre());
             } else if (e.getEntrenadorId() != null && !e.getEntrenadorId().isEmpty()) {
                 FirebaseHelper.getDb().collection("usuarios").document(e.getEntrenadorId()).get().addOnSuccessListener(doc -> {
                     if (doc.exists()) {
                         String name = doc.getString("nombre");
-                        holder.tvEntrenador.setText(getString(R.string.entrenador_asignado, name));
-                        // Actualizar para la próxima vez
-                        FirebaseHelper.getEquiposRef().document(e.getId()).update("entrenadorNombre", name);
+                        if (name != null) {
+                            holder.tvEntrenador.setText("ENTRENADOR: " + name);
+                            // Actualizar para la próxima vez
+                            FirebaseHelper.getEquiposRef().document(e.getId()).update("entrenadorNombre", name);
+                        }
                     } else {
                         holder.tvEntrenador.setText(R.string.sin_entrenador);
                     }
@@ -284,8 +286,8 @@ public class GestionEquiposActivity extends AppCompatActivity {
             }
 
             holder.btnAsignar.setOnClickListener(v -> {
-                if (modo.equals("ENTRENADORES")) mostrarDialogoSeleccionEntrenador(e);
-                else mostrarDialogoSeleccionJugadores(e);
+                Intent intent = new Intent(GestionEquiposActivity.this, GestionJugadoresActivity.class);
+                startActivity(intent);
             });
 
             holder.btnVer.setOnClickListener(v -> {

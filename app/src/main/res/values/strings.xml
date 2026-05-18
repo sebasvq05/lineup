@@ -5,8 +5,8 @@
     <!-- Admin Screen -->
     <string name="admin_panel">Panel de Control</string>
     <string name="admin_subtitle">Administrador del Club</string>
-    <string name="gestion_personal">Gestión de Personal</string>
-    <string name="admin_entrenadores_desc">Administra las cuentas de los técnicos</string>
+    <string name="gestion_personal">Gestión de Cuentas</string>
+    <string name="admin_entrenadores_desc">Administra el acceso de todos los usuarios</string>
     <string name="alta_entrenadores">Gestionar Entrenadores</string>
     <string name="confirm_eliminar">¿Estás seguro de que quieres eliminar este elemento?</string>
     <string name="eliminar">Eliminar</string>

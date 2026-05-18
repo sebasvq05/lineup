@@ -21,7 +21,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="Nombre completo"
-        android:inputType="textPersonName"
+        android:inputType="textCapCharacters"
         android:padding="12dp"
         android:background="@drawable/fondo_caja"
         android:layout_marginBottom="16dp"/>
@@ -42,6 +42,17 @@
         android:layout_height="wrap_content"
         android:hint="Contraseña"
         android:inputType="textPassword"
+        android:padding="12dp"
+        android:background="@drawable/fondo_caja"
+        android:layout_marginBottom="16dp"/>
+
+    <EditText
+        android:id="@+id/etCodigoRegistro"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Código de equipo (Opcional)"
+        android:inputType="textCapCharacters"
+        android:maxLength="6"
         android:padding="12dp"
         android:background="@drawable/fondo_caja"
         android:layout_marginBottom="24dp"/>

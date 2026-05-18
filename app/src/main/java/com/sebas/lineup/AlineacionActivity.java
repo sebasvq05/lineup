@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -18,6 +19,10 @@ public class AlineacionActivity extends AppCompatActivity {
     private ArrayList<Jugador> jugadoresDisponibles;
     // Mapa para saber qué jugador está en qué posición (ID de la vista -> Jugador)
     private Map<Integer, Jugador> asignaciones = new HashMap<>();
+    
+    private String partidoId;
+    private String nombreRival;
+    private int numeroSet = 1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,6 +30,17 @@ public class AlineacionActivity extends AppCompatActivity {
         setContentView(R.layout.activity_alineacion);
 
         jugadoresDisponibles = (ArrayList<Jugador>) getIntent().getSerializableExtra("LISTA_JUGADORES");
+        partidoId = getIntent().getStringExtra("PARTIDO_ID");
+        nombreRival = getIntent().getStringExtra("NOMBRE_RIVAL");
+        numeroSet = getIntent().getIntExtra("NUMERO_SET", 1);
+
+        TextView tvTitulo = findViewById(R.id.tvTituloAlineacion);
+        Button btnAccion = findViewById(R.id.btnGuardarAlineacion);
+
+        if (partidoId != null) {
+            tvTitulo.setText("CREAR ALINEACIÓN SET " + numeroSet);
+            btnAccion.setText("EMPEZAR SET " + numeroSet);
+        }
 
         ImageView btnBack = findViewById(R.id.btnBackAlineacion);
         btnBack.setOnClickListener(v -> finish());
@@ -37,19 +53,38 @@ public class AlineacionActivity extends AppCompatActivity {
         setupPosition(R.id.click5, R.id.pos5, R.id.name5);
         setupPosition(R.id.click6, R.id.pos6, R.id.name6);
 
-        findViewById(R.id.btnGuardarAlineacion).setOnClickListener(v -> {
+        btnAccion.setOnClickListener(v -> {
             if (asignaciones.size() < 6) {
-                Toast.makeText(this, "Completa las 6 posiciones antes de guardar", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Alineación incompleta", Toast.LENGTH_SHORT).show();
             } else {
                 // Convertimos el mapa en una lista para devolverla
-                ArrayList<Jugador> alineacionFinal = new ArrayList<>(asignaciones.values());
+                ArrayList<Jugador> alineacionFinal = new ArrayList<>();
+                // El orden en el mapa es por ID de vista, pero PartidoActivity espera un orden específico (slot1 a slot6)
+                alineacionFinal.add(asignaciones.get(R.id.click1));
+                alineacionFinal.add(asignaciones.get(R.id.click2));
+                alineacionFinal.add(asignaciones.get(R.id.click3));
+                alineacionFinal.add(asignaciones.get(R.id.click4));
+                alineacionFinal.add(asignaciones.get(R.id.click5));
+                alineacionFinal.add(asignaciones.get(R.id.click6));
                 
-                Intent resultIntent = new Intent();
-                resultIntent.putExtra("ALINEACION_FINAL", alineacionFinal);
-                setResult(RESULT_OK, resultIntent);
-
-                Toast.makeText(this, "Formación guardada correctamente", Toast.LENGTH_SHORT).show();
-                finish();
+                if (partidoId != null) {
+                    // Si venimos de un flujo de partido, vamos a la pantalla de juego
+                    Intent intent = new Intent(this, PartidoActivity.class);
+                    intent.putExtra("ALINEACION_INICIAL", alineacionFinal);
+                    intent.putExtra("PLANTILLA_TOTAL", jugadoresDisponibles);
+                    intent.putExtra("PARTIDO_ID", partidoId);
+                    intent.putExtra("NOMBRE_RIVAL", nombreRival);
+                    intent.putExtra("NUMERO_SET", numeroSet);
+                    startActivity(intent);
+                    finish();
+                } else {
+                    // Comportamiento antiguo (solo guardar formación)
+                    Intent resultIntent = new Intent();
+                    resultIntent.putExtra("ALINEACION_FINAL", alineacionFinal);
+                    setResult(RESULT_OK, resultIntent);
+                    Toast.makeText(this, "Formación guardada correctamente", Toast.LENGTH_SHORT).show();
+                    finish();
+                }
             }
         });
     }

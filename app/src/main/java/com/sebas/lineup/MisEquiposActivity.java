@@ -33,17 +33,37 @@ public class MisEquiposActivity extends AppCompatActivity {
 
         LinearLayout contenedor = findViewById(R.id.contenedorEquipos);
 
-        // En el futuro usaremos el ID del entrenador logueado
-        // Por ahora cargamos TODOS los equipos para la demo
-        FirebaseHelper.getEquiposRef().addSnapshotListener((value, error) -> {
+        String currentUserId = com.google.firebase.auth.FirebaseAuth.getInstance().getUid();
+
+        if (currentUserId == null) {
+            finish();
+            return;
+        }
+
+        // 1. Confirmación de sesión (Debug)
+        FirebaseHelper.getDb().collection("usuarios").document(currentUserId).get().addOnSuccessListener(docUser -> {
+            if (docUser.exists()) {
+                String nombre = docUser.getString("nombre");
+                Toast.makeText(this, "Entrenador: " + nombre, Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        // 2. Cargamos solo los equipos asignados a este entrenador
+        FirebaseHelper.getEquiposPorEntrenador(currentUserId).addSnapshotListener((value, error) -> {
             if (error != null) {
-                Toast.makeText(this, "Error al cargar equipos", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Error al cargar tus equipos", Toast.LENGTH_SHORT).show();
                 return;
             }
             if (value != null) {
                 contenedor.removeAllViews();
                 for (QueryDocumentSnapshot doc : value) {
                     Equipo equipo = doc.toObject(Equipo.class);
+                    
+                    // 3. SEGURO EXTRA: Solo mostrar si el ID coincide realmente (evita ruidos de caché)
+                    if (equipo.getEntrenadorId() == null || !equipo.getEntrenadorId().equals(currentUserId)) {
+                        continue; 
+                    }
+
                     equipo.setId(doc.getId());
 
                     TextView tv = new TextView(this);

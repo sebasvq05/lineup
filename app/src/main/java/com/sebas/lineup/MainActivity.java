@@ -36,9 +36,8 @@ public class MainActivity extends AppCompatActivity {
         EditText inputUsuario = findViewById(R.id.inputUsuario);
         EditText inputPassword = findViewById(R.id.inputPassword);
         Button btnLogin = findViewById(R.id.btnLogin);
-        TextView tvRegistro = findViewById(R.id.btnJugador); 
+        TextView tvRegistro = findViewById(R.id.tvRegistroLink);
 
-        tvRegistro.setText("¿No tienes cuenta? Regístrate aquí");
         tvRegistro.setOnClickListener(v -> startActivity(new Intent(this, RegistroActivity.class)));
 
         btnLogin.setOnClickListener(v -> {
@@ -58,10 +57,6 @@ public class MainActivity extends AppCompatActivity {
                     Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
         });
-
-        findViewById(R.id.btnEntrenador).setVisibility(View.GONE);
-        findViewById(R.id.btnAdmin).setVisibility(View.GONE);
-        findViewById(R.id.tvDemo).setVisibility(View.GONE);
     }
 
     private void mostrarCargando(boolean mostrar) {

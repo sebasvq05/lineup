@@ -117,7 +117,10 @@ public class GestionJugadoresActivity extends AppCompatActivity {
                     if (nombre.isEmpty()) return;
 
                     if (jugador == null) {
-                        FirebaseHelper.getJugadoresRef().add(new Jugador(nombre));
+                        com.google.firebase.firestore.DocumentReference ref = FirebaseHelper.getJugadoresRef().document();
+                        Jugador nuevo = new Jugador(nombre);
+                        nuevo.setId(ref.getId());
+                        ref.set(nuevo);
                     } else {
                         jugador.setNombre(nombre);
                         FirebaseHelper.getJugadoresRef().document(jugador.getId()).set(jugador);

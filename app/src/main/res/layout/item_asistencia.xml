@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="12dp"
+    android:layout_marginBottom="4dp"
+    android:background="@drawable/fondo_caja">
+
+    <TextView
+        android:id="@+id/tvDorsalAsistencia"
+        android:layout_width="30dp"
+        android:layout_height="wrap_content"
+        android:text="99"
+        android:textStyle="bold"
+        android:textColor="#6200EE"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/tvNombreAsistencia"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="Nombre del Jugador"
+        android:textColor="#333333"
+        android:textSize="16sp"
+        android:layout_marginStart="8dp" />
+
+    <CheckBox
+        android:id="@+id/cbAsistencia"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:buttonTint="#6200EE" />
+
+</LinearLayout>

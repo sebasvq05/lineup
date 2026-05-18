@@ -76,7 +76,8 @@ public class PlantillaEquipoActivity extends AppCompatActivity {
     }
 
     private void cargarJugadores() {
-        FirebaseHelper.getJugadoresPorEquipo(equipoId).addSnapshotListener((value, error) -> {
+        // Consultamos la colección de Usuarios para ver quiénes están en el equipo realmente
+        FirebaseHelper.getUsuariosRef().whereEqualTo("equipoId", equipoId).addSnapshotListener((value, error) -> {
             if (error != null) {
                 Toast.makeText(this, "Error al cargar la plantilla", Toast.LENGTH_SHORT).show();
                 return;
@@ -84,25 +85,28 @@ public class PlantillaEquipoActivity extends AppCompatActivity {
             if (value != null) {
                 List<Jugador> jugadores = new ArrayList<>();
                 for (QueryDocumentSnapshot doc : value) {
-                    Jugador j = doc.toObject(Jugador.class);
-                    j.setId(doc.getId());
+                    Usuario u = doc.toObject(Usuario.class);
+                    // Creamos un objeto Jugador temporal con la info del Usuario
+                    Jugador j = new Jugador(u.getNombre());
+                    j.setUsuarioId(u.getUid());
+                    
+                    // Buscamos si este usuario ya tiene una ficha técnica con dorsal/posición
+                    FirebaseHelper.getJugadoresRef().whereEqualTo("usuarioId", u.getUid()).get().addOnSuccessListener(jSnap -> {
+                        if (!jSnap.isEmpty()) {
+                            Jugador fichaReal = jSnap.getDocuments().get(0).toObject(Jugador.class);
+                            j.setDorsal(fichaReal.getDorsal());
+                            j.setPosicion(fichaReal.getPosicion());
+                            j.setCapitan(fichaReal.isCapitan());
+                        } else {
+                            j.setDorsal("--");
+                            j.setPosicion("Pendiente");
+                        }
+                        adapter.notifyDataSetChanged();
+                    });
+                    
                     jugadores.add(j);
                 }
                 
-                // Ordenar: Capitán primero, luego por dorsal ascendente
-                jugadores.sort((j1, j2) -> {
-                    if (j1.isCapitan()) return -1;
-                    if (j2.isCapitan()) return 1;
-                    
-                    try {
-                        int d1 = j1.getDorsal().isEmpty() ? 999 : Integer.parseInt(j1.getDorsal());
-                        int d2 = j2.getDorsal().isEmpty() ? 999 : Integer.parseInt(j2.getDorsal());
-                        return Integer.compare(d1, d2);
-                    } catch (NumberFormatException e) {
-                        return j1.getDorsal().compareTo(j2.getDorsal());
-                    }
-                });
-
                 adapter.updateList(jugadores);
             }
         });

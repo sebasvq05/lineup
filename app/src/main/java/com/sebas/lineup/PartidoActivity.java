@@ -28,6 +28,11 @@ public class PartidoActivity extends AppCompatActivity {
     // Jugadores que ya han entrado y salido y están bloqueados permanentemente en el set
     private Set<String> jugadoresBloqueados = new HashSet<>();
 
+    private String partidoId;
+    private String nombreRival;
+    private String nombreLocal;
+    private int numeroSet;
+
     private TextView[] tvBalls = new TextView[6];
     private TextView[] tvNames = new TextView[6];
     private TextView tvMarcadorLocal, tvMarcadorVisitante, tvContadorCambios;
@@ -41,10 +46,20 @@ public class PartidoActivity extends AppCompatActivity {
 
         List<Jugador> iniciales = (ArrayList<Jugador>) getIntent().getSerializableExtra("ALINEACION_INICIAL");
         plantillaTotal = (ArrayList<Jugador>) getIntent().getSerializableExtra("PLANTILLA_TOTAL");
+        partidoId = getIntent().getStringExtra("PARTIDO_ID");
+        nombreRival = getIntent().getStringExtra("NOMBRE_RIVAL");
+        nombreLocal = getIntent().getStringExtra("NOMBRE_EQUIPO");
+        numeroSet = getIntent().getIntExtra("NUMERO_SET", 1);
+        
         enCampo = new ArrayList<>(iniciales);
 
         vincularUI();
         actualizarVistaCampo();
+
+        TextView tvNombrePartido = findViewById(R.id.tvNombrePartido);
+        if (nombreRival != null) {
+            tvNombrePartido.setText("PARTIDO VS " + nombreRival);
+        }
 
         // Marcador táctico (Los números son los botones)
         tvMarcadorLocal.setOnClickListener(v -> {
@@ -309,15 +324,21 @@ public class PartidoActivity extends AppCompatActivity {
         if ((puntosLocal >= 25 || puntosVisitante >= 25) && Math.abs(puntosLocal - puntosVisitante) >= 2) {
             String ganador = (puntosLocal > puntosVisitante) ? "LOCAL" : "VISITANTE";
             
+            // Guardamos el resultado del set en Firestore
+            SetResultado sr = new SetResultado(partidoId, numeroSet, puntosLocal, puntosVisitante);
+            FirebaseHelper.getPartidosRef().document(partidoId).collection("sets").add(sr);
+
             new AlertDialog.Builder(this)
                 .setTitle("¡Set Finalizado!")
-                .setMessage("Ganador: Equipo " + ganador + "\nMarcador: " + puntosLocal + " - " + puntosVisitante)
+                .setMessage("Ganador: " + (ganador.equals("LOCAL") ? "INFANTIL A" : nombreRival) + "\nMarcador: " + puntosLocal + " - " + puntosVisitante)
                 .setCancelable(false)
-                .setPositiveButton("Siguiente Set", (d, w) -> {
-                    Intent resultIntent = new Intent();
-                    resultIntent.putExtra("PUNTOS_LOCAL", puntosLocal);
-                    resultIntent.putExtra("PUNTOS_VISITANTE", puntosVisitante);
-                    setResult(RESULT_OK, resultIntent);
+                .setPositiveButton("Ver Resumen", (d, w) -> {
+                    Intent intent = new Intent(this, ResumenPartidoActivity.class);
+                    intent.putExtra("PARTIDO_ID", partidoId);
+                    intent.putExtra("NOMBRE_RIVAL", nombreRival);
+                    intent.putExtra("NOMBRE_EQUIPO", nombreLocal);
+                    intent.putExtra("PLANTILLA_TOTAL", (ArrayList<Jugador>) plantillaTotal);
+                    startActivity(intent);
                     finish();
                 })
                 .show();

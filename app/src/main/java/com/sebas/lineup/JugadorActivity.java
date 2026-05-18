@@ -98,7 +98,47 @@ public class JugadorActivity extends AppCompatActivity {
             
             cargarInfoEquipo(equipoId);
             cargarFichaTecnica(equipoId);
+            verificarYCrearFichaSiFalta(equipoId);
         }
+    }
+
+    private void verificarYCrearFichaSiFalta(String equipoId) {
+        String uid = FirebaseAuth.getInstance().getUid();
+        // 1. Buscamos si ya tiene ficha vinculada por UID
+        FirebaseHelper.getJugadoresRef().whereEqualTo("usuarioId", uid).get().addOnSuccessListener(querySnapshot -> {
+            if (querySnapshot.isEmpty()) {
+                // 2. Si no hay por UID, buscamos por NOMBRE en el mismo equipo (para vincular fichas manuales)
+                FirebaseHelper.getJugadoresRef()
+                        .whereEqualTo("equipoId", equipoId)
+                        .whereEqualTo("nombre", miUsuario.getNombre())
+                        .get().addOnSuccessListener(nameSnapshot -> {
+                            
+                            boolean vinculada = false;
+                            for (QueryDocumentSnapshot doc : nameSnapshot) {
+                                if (doc.getString("usuarioId") == null || doc.getString("usuarioId").isEmpty()) {
+                                    // ¡Encontrado! Vinculamos la ficha manual existente con el nuevo usuario
+                                    FirebaseHelper.getJugadoresRef().document(doc.getId()).update("usuarioId", uid);
+                                    vinculada = true;
+                                    break;
+                                }
+                            }
+
+                            if (!vinculada) {
+                                // 3. Si realmente no existe nada, creamos ficha desde cero
+                                com.google.firebase.firestore.DocumentReference ref = FirebaseHelper.getJugadoresRef().document();
+                                Jugador nuevaFicha = new Jugador(miUsuario.getNombre());
+                                nuevaFicha.setId(ref.getId());
+                                nuevaFicha.setEquipoId(equipoId);
+                                nuevaFicha.setUsuarioId(uid);
+                                nuevaFicha.setPosicion("Sin asignar");
+                                nuevaFicha.setDorsal("--");
+                                ref.set(nuevaFicha).addOnSuccessListener(aVoid -> cargarFichaTecnica(equipoId));
+                            } else {
+                                cargarFichaTecnica(equipoId);
+                            }
+                        });
+            }
+        });
     }
 
     private void intentarUnirse(String codigo) {
@@ -106,10 +146,17 @@ public class JugadorActivity extends AppCompatActivity {
             .addOnSuccessListener(queryDocumentSnapshots -> {
                 if (!queryDocumentSnapshots.isEmpty()) {
                     String equipoId = queryDocumentSnapshots.getDocuments().get(0).getId();
-                    // Actualizar el usuario con el nuevo equipoId
+                    // 1. Actualizar el usuario con el nuevo equipoId
                     FirebaseHelper.getDb().collection("usuarios").document(miUsuario.getUid())
                             .update("equipoId", equipoId)
-                            .addOnSuccessListener(aVoid -> Toast.makeText(this, "¡Bienvenido al equipo!", Toast.LENGTH_SHORT).show());
+                            .addOnSuccessListener(aVoid -> {
+                                miUsuario.setEquipoId(equipoId); // Actualizamos objeto local
+                                Toast.makeText(this, "¡Bienvenido al equipo!", Toast.LENGTH_SHORT).show();
+                                
+                                // 2. Lógica inteligente de vinculación/creación de ficha
+                                verificarYCrearFichaSiFalta(equipoId);
+                                actualizarInterfaz();
+                            });
                 } else {
                     Toast.makeText(this, "Código no válido", Toast.LENGTH_SHORT).show();
                 }
@@ -117,19 +164,50 @@ public class JugadorActivity extends AppCompatActivity {
     }
 
     private void cargarFichaTecnica(String equipoId) {
-        // Buscamos si el admin ya creó un objeto Jugador para este usuario (opcional)
-        // Por ahora lo simplificamos y mostramos datos genéricos o buscamos por nombre
+        String uid = FirebaseAuth.getInstance().getUid();
         FirebaseHelper.getJugadoresPorEquipo(equipoId).get().addOnSuccessListener(querySnapshot -> {
+            boolean encontrado = false;
             for (QueryDocumentSnapshot doc : querySnapshot) {
                 Jugador j = doc.toObject(Jugador.class);
-                if (j.getNombre().equalsIgnoreCase(miUsuario.getNombre())) {
-                    ((TextView) findViewById(R.id.tvDorsalPerfil)).setText(j.getDorsal());
-                    ((TextView) findViewById(R.id.tvPosicionPerfil)).setText(j.getPosicion());
-                    if (j.isCapitan()) findViewById(R.id.tvBadgeCapitan).setVisibility(View.VISIBLE);
+                j.setId(doc.getId());
+                
+                // Prioridad 1: Coincidencia por usuarioId
+                if (uid != null && uid.equals(j.getUsuarioId())) {
+                    mostrarDatosFicha(j);
+                    encontrado = true;
                     break;
                 }
             }
+            
+            // Prioridad 2: Si no hay vínculo de ID, intentamos por nombre (vínculo automático)
+            if (!encontrado) {
+                for (QueryDocumentSnapshot doc : querySnapshot) {
+                    Jugador j = doc.toObject(Jugador.class);
+                    j.setId(doc.getId());
+                    if (j.getNombre().equalsIgnoreCase(miUsuario.getNombre()) && 
+                        (j.getUsuarioId() == null || j.getUsuarioId().isEmpty())) {
+                        
+                        // Vinculamos permanentemente
+                        j.setUsuarioId(uid);
+                        FirebaseHelper.getJugadoresRef().document(j.getId()).update("usuarioId", uid);
+                        
+                        mostrarDatosFicha(j);
+                        encontrado = true;
+                        break;
+                    }
+                }
+            }
         });
+    }
+
+    private void mostrarDatosFicha(Jugador j) {
+        ((TextView) findViewById(R.id.tvDorsalPerfil)).setText(j.getDorsal());
+        ((TextView) findViewById(R.id.tvPosicionPerfil)).setText(j.getPosicion());
+        if (j.isCapitan()) {
+            findViewById(R.id.tvBadgeCapitan).setVisibility(View.VISIBLE);
+        } else {
+            findViewById(R.id.tvBadgeCapitan).setVisibility(View.GONE);
+        }
     }
 
     private void cargarInfoEquipo(String equipoId) {
@@ -145,21 +223,27 @@ public class JugadorActivity extends AppCompatActivity {
                     if (entId != null && !entId.isEmpty()) {
                         FirebaseHelper.getDb().collection("usuarios").document(entId).get().addOnSuccessListener(uDoc -> {
                             String name = uDoc.getString("nombre");
-                            ((TextView) findViewById(R.id.tvEntrenadorPerfil)).setText(name);
-                            // Actualizar el equipo con el nombre para futuras consultas
-                            FirebaseHelper.getEquiposRef().document(equipoId).update("entrenadorNombre", name);
+                            if (name != null) {
+                                ((TextView) findViewById(R.id.tvEntrenadorPerfil)).setText(name);
+                                // Actualizar el equipo con el nombre para futuras consultas
+                                FirebaseHelper.getEquiposRef().document(equipoId).update("entrenadorNombre", name);
+                            }
                         });
                     }
                 }
 
-                // Cargar compañeros
-                FirebaseHelper.getJugadoresPorEquipo(equipoId).addSnapshotListener((value, error) -> {
+                // Cargar compañeros (Búsqueda híbrida en Usuarios para que sea instantáneo)
+                FirebaseHelper.getUsuariosRef().whereEqualTo("equipoId", equipoId).addSnapshotListener((value, error) -> {
                     if (value != null) {
                         List<Jugador> companeros = new ArrayList<>();
                         for (QueryDocumentSnapshot doc : value) {
-                            Jugador j = doc.toObject(Jugador.class);
-                            if (!j.getNombre().equalsIgnoreCase(miUsuario.getNombre())) {
-                                companeros.add(j);
+                            Usuario u = doc.toObject(Usuario.class);
+                            if (!u.getUid().equals(miUsuario.getUid())) {
+                                // Creamos un objeto Jugador temporal para el adaptador
+                                Jugador temp = new Jugador(u.getNombre());
+                                temp.setPosicion("Jugador");
+                                temp.setDorsal("");
+                                companeros.add(temp);
                             }
                         }
                         adapter.updateList(companeros);
@@ -185,8 +269,9 @@ public class JugadorActivity extends AppCompatActivity {
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             Jugador j = lista.get(position);
             holder.tvNombre.setText(j.getNombre());
-            holder.tvDorsal.setText(j.getDorsal().isEmpty() ? "--" : j.getDorsal());
-            holder.tvPos.setText(j.getPosicion());
+            String dorsal = j.getDorsal();
+            holder.tvDorsal.setText(dorsal == null || dorsal.isEmpty() || dorsal.equals("--") ? "S/N" : dorsal);
+            holder.tvPos.setText(j.getPosicion() == null || j.getPosicion().isEmpty() ? "Sin asignar" : j.getPosicion());
         }
 
         @Override

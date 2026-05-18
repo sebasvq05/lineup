@@ -36,6 +36,9 @@ public class GestionEntrenadoresActivity extends AppCompatActivity {
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         
+        View layoutFiltros = findViewById(R.id.layoutFiltros);
+        if (layoutFiltros != null) layoutFiltros.setVisibility(View.GONE);
+
         // En Firebase, los entrenadores deberían crearse via Registro, pero permitimos crear el perfil
         findViewById(R.id.fabAddEntrenador).setOnClickListener(v -> mostrarDialogoEntrenador(null));
 
